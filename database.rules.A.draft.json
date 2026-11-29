@@ -1,0 +1,171 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "oxygen_bekasi": {
+      ".read": false,
+      ".write": false,
+      "meta": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db6": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db7": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db8": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db9": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db11": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "meta_db12": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "security_bootstrap": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+      },
+      "user_roles_index": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+        }
+      },
+      "users_directory": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser' || (auth.uid === $uid && newData.child('role').val() === root.child('oxygen_bekasi/user_roles_index/' + $uid + '/role').val()))"
+        }
+      },
+      "users_private": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+        }
+      },
+      "user_keyrings": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+        }
+      },
+      "roles": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+      },
+      "users": {
+        ".read": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')",
+        ".write": "auth != null && (root.child('oxygen_bekasi/user_roles_index/' + auth.uid + '/role').val() === 'Superuser')"
+      },
+      "queues_gate": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["tanggal", "updatedAtMs"]
+      },
+      "queues": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["tanggal", "updatedAtMs"]
+      },
+      "unloadings": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "unloading_photos": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "history": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "photos": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "app_settings": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "holidays": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "queue_seq_counters": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "locks": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "ba_documents": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["tanggal", "updatedAtMs"]
+      },
+      "ba_photos": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "ba_inbound": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "notifications": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["createdAtMs", "time", "updatedAtMs"]
+      },
+      "master_sku": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["updatedAtMs", "sku"]
+      },
+      "schedule_inbound": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["planDate", "updatedAtMs"]
+      },
+      "fu_tickets": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["updatedAtMs", "status"]
+      },
+      "fu_messages": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["updatedAtMs", "ticketId"]
+      },
+      "fu_seller": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "fu_seller_photos": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "po_templates": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["updatedAtMs"]
+      },
+      "create_po": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
