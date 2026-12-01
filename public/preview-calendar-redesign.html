@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype Preview — Redesign Kalender Inbound IMS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M 6 26 A 44 44 0 0 0 94 26 L 70 26 A 20 20 0 0 1 30 26 Z' fill='%230077d8'/%3E%3C/svg%3E">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#1d236e',
+              dark: '#141952',
+              blue: '#0077d8',
+              sky: '#e0f2fe',
+              hover: '#005fae'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', Inter, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .transition-smooth { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-[#0077d8] selection:text-white">
+
+  <!-- TOP PROTOCOL BAR (STATUS PROTOTYPE & NAVIGATION) -->
+  <header class="bg-[#141952] text-white border-b border-indigo-950/80 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Context -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-[#0077d8] flex items-center justify-center font-black text-white text-sm shadow-inner">
+          <i class="fa-solid fa-calendar-days"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xs sm:text-sm font-extrabold tracking-tight">OXYGEN COMMERCE IMS</h1>
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-bold">PROTOTYPE TESTING</span>
+          </div>
+          <p class="text-[11px] text-slate-300">Preview Desain Interaktif Kalender Schedule Inbound</p>
+        </div>
+      </div>
+
+      <!-- Live Date & Simulation Helper -->
+      <div class="flex items-center gap-2">
+        <div class="text-right hidden sm:block">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Simulasi Tanggal</div>
+          <div class="text-xs font-mono font-bold text-sky-300">Jumat, 20 Nov 2026 (WIB)</div>
+        </div>
+        <button onclick="resetPrototypeFilters()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold transition flex items-center gap-1.5 text-slate-200">
+          <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTROL DECK: VIEW & OPTION SWITCHER -->
+  <section class="bg-white border-b border-slate-200 sticky top-[53px] z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 py-3 space-y-3">
+      
+      <!-- Primary Switcher (Daily vs Weekly vs Monthly) -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- View Mode Buttons -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 w-fit">
+          <button id="btnMode_DAILY" onclick="switchViewMode('DAILY')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-smooth flex items-center gap-2 bg-[#1d236e] text-white shadow-xs">
+            <i class="fa-solid fa-calendar-day text-[11px]"></i>
+            <span>Harian (Daily)</span>
+          </button>
+          <button id="btnMode_WEEKLY" onclick="switchViewMode('WEEKLY')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-smooth flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white">
+            <i class="fa-solid fa-calendar-week text-[11px]"></i>
+            <span>Mingguan (Weekly)</span>
+          </button>
+          <button id="btnMode_MONTHLY" onclick="switchViewMode('MONTHLY')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-smooth flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white">
+            <i class="fa-solid fa-calendar-days text-[11px]"></i>
+            <span>Bulanan (Monthly)</span>
+          </button>
+        </div>
+
+        <!-- Option Switcher Sub-Bar (3 Options per mode) -->
+        <div id="optionSwitcherBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <!-- Injected dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Option Guide Banner -->
+      <div id="optionExplanationBanner" class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80 flex items-start gap-2.5 text-xs text-blue-950">
+        <i class="fa-solid fa-circle-info text-[#0077d8] mt-0.5 text-sm shrink-0"></i>
+        <div class="flex-1">
+          <span class="font-extrabold" id="bannerOptionTitle">Opsi Terpilih: Dock & Time-Slot Gantt</span>
+          <p class="text-blue-900/90 text-[11.5px] mt-0.5" id="bannerOptionDesc">
+            Menampilkan matriks jam kerja vs pintu dock. Membantu supervisor mengatur alokasi fisik tanpa bentrok armada di halaman parkir.
+          </p>
+        </div>
+        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-[#1d236e] shrink-0 border border-blue-200" id="bannerBadgePurpose">OPERASIONAL DOCK</span>
+      </div>
+
+      <!-- Global Filter & Search Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[240px] max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="liveSearchInput" oninput="handleSearchFilter(this.value)"
+            placeholder="Cari Supplier, Brand, Plat No, atau No. PO..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0077d8] bg-slate-50 focus:bg-white">
+        </div>
+
+        <!-- Quick Status Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto py-0.5 text-xs">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1 hidden sm:inline">Status:</span>
+          <button onclick="toggleStatusFilter('ALL')" id="pillFilter_ALL" class="status-pill active px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#1d236e] text-white">Semua (<span id="count_ALL">10</span>)</button>
+          <button onclick="toggleStatusFilter('Belum Datang')" id="pillFilter_BelumDatang" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">Belum Datang (<span id="count_BelumDatang">4</span>)</button>
+          <button onclick="toggleStatusFilter('Sedang Bongkar')" id="pillFilter_SedangBongkar" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">Sedang Bongkar (<span id="count_SedangBongkar">2</span>)</button>
+          <button onclick="toggleStatusFilter('Done')" id="pillFilter_Done" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">Selesai/Done (<span id="count_Done">3</span>)</button>
+          <button onclick="toggleStatusFilter('Tidak Ada di Jadwal')" id="pillFilter_TidakAda" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300">Tanpa Jadwal (<span id="count_TidakAda">1</span>)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN VIEWPORT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-5 space-y-4">
+
+    <!-- KPI / CAPACITIES QUICK METRICS STRIP -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+        <div class="text-[10px] uppercase font-bold text-slate-500">Total Kedatangan</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span class="text-xl font-black text-[#1d236e]" id="metricTotalArmada">10 Armada</span>
+          <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">9 Terjadwal</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+        <div class="text-[10px] uppercase font-bold text-slate-500">Estimasi Total Muatan</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span class="text-xl font-black text-[#0077d8]" id="metricTotalKoli">5.820 Koli</span>
+          <span class="text-[10px] font-bold text-slate-500">~ 28.5 Ton</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+        <div class="text-[10px] uppercase font-bold text-slate-500">Okupansi Pintu Dock</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span class="text-xl font-black text-amber-600" id="metricDockOccupancy">4 / 6 Terisi</span>
+          <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">66% Load</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+        <div class="text-[10px] uppercase font-bold text-slate-500">Ketepatan Waktu (On-Time)</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span class="text-xl font-black text-emerald-700">92%</span>
+          <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">Sesuai SLA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DYNAMIC PROTOTYPE CANVAS -->
+    <div id="prototypeCanvas" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm min-h-[480px]">
+      <!-- Content rendered here based on active mode & active option -->
+    </div>
+  </main>
+
+  <!-- LIVE INSPECTION MODAL / DRAWER -->
+  <div id="inspectionModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="bg-[#141952] text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#0077d8] flex items-center justify-center text-white">
+            <i class="fa-solid fa-truck-ramp-box text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm" id="modalSupplierTitle">PT Mayora Indah Tbk</h3>
+            <p class="text-[11px] text-sky-200" id="modalBrandSubtitle">Brand: Torabika &bull; Antrian #01</p>
+          </div>
+        </div>
+        <button onclick="closeInspectionModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Status & Badge Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="text-[10px] text-slate-500 uppercase font-bold block">Status Kedatangan</span>
+            <span id="modalStatusBadge" class="font-black text-xs text-[#0077d8]">Sedang Bongkar (Dock 02)</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-500 uppercase font-bold block">Estimasi Selesai</span>
+            <span class="font-mono font-bold text-slate-800" id="modalFinishEta">11:15 WIB (Sisa 35 mnt)</span>
+          </div>
+        </div>
+
+        <!-- Logistics Specs Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Nomor PO</span>
+            <span class="font-mono font-bold text-slate-800" id="modalPoNumber">PO/2026/11/0089</span>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Nomor ASN / IN</span>
+            <span class="font-mono font-bold text-slate-800" id="modalAsnNumber">IN-99210-JKT</span>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Armada / Plat</span>
+            <span class="font-mono font-bold text-slate-800" id="modalPlatNumber">B 9281 UXZ</span>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Total Muatan</span>
+            <span class="font-bold text-[#1d236e]" id="modalTotalQty">450 Koli (2.250 Pcs)</span>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Nama Driver</span>
+            <span class="font-bold text-slate-800" id="modalDriverName">Bambang S.</span>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-white">
+            <span class="text-[10px] text-slate-500 font-bold uppercase block">Pintu Dock</span>
+            <span class="font-bold text-indigo-700" id="modalDockName">Dock 02 (Kering)</span>
+          </div>
+        </div>
+
+        <!-- SKU List Sample -->
+        <div>
+          <div class="font-extrabold text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Rincian Barang / SKU</span>
+            <span class="text-[10px] text-slate-500 font-normal">3 SKU Terdaftar</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-100 text-[10.5px] uppercase font-bold text-slate-600">
+                <tr>
+                  <th class="p-2">Kode SKU</th>
+                  <th class="p-2">Nama Barang</th>
+                  <th class="p-2 text-right">Qty Koli</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                <tr>
+                  <td class="p-2 font-mono text-[11px]">SKU-MYR-001</td>
+                  <td class="p-2 font-semibold">Torabika Creamy Latte 25g (10x10)</td>
+                  <td class="p-2 text-right font-mono font-bold">200</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-mono text-[11px]">SKU-MYR-004</td>
+                  <td class="p-2 font-semibold">Torabika Cappuccino Choco Granule</td>
+                  <td class="p-2 text-right font-mono font-bold">150</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-mono text-[11px]">SKU-MYR-012</td>
+                  <td class="p-2 font-semibold">Kopiko Lucky Day Coffee 240ml</td>
+                  <td class="p-2 text-right font-mono font-bold">100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Remarks / Catatan Lapangan -->
+        <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900">
+          <span class="font-black text-[10px] uppercase block tracking-wider">Catatan Khusus Gudang:</span>
+          <p class="text-[11px] mt-0.5" id="modalRemarks">Muatan prioritas promo weekend toko retail. Mohon utamakan putaway ke Racking A-04.</p>
+        </div>
+      </div>
+
+      <!-- Modal Footer Action -->
+      <div class="bg-slate-50 p-3 sm:p-4 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button onclick="closeInspectionModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-bold hover:bg-slate-100 transition text-xs">
+          Tutup
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="alert('Simulasi: Reschedule jadwal ini')" class="px-3 py-1.5 rounded-lg border border-indigo-200 text-[#1d236e] bg-indigo-50 hover:bg-indigo-100 font-bold transition text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left"></i> Reschedule
+          </button>
+          <button onclick="alert('Simulasi: Cetak Surat Jalan Bongkar')" class="px-3.5 py-1.5 rounded-lg bg-[#1d236e] hover:bg-[#151a54] text-white font-extrabold transition text-xs flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-print"></i> Cetak Surat Jalan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>Oxygen Commerce IMS &bull; Logistics & Warehouse Management Module</div>
+      <div class="font-mono text-[11px] text-slate-400">Pure HTML5 + Tailwind CSS Prototype &bull; Zero Production Alteration</div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC FOR PROTOTYPE INTERACTIVITY -->
+  <script>
+    // 1. DATA MOCK LOGISTIK GUDANG REALISTIS
+    const MOCK_RECORDS = [
+      {
+        id: 'SCH-01',
+        supplier: 'PT Mayora Indah Tbk',
+        brand: 'Torabika',
+        poNumber: 'PO/2026/11/0089',
+        asnNumber: 'IN-99210-JKT',
+        plat: 'B 9281 UXZ',
+        driver: 'Bambang S.',
+        koli: 450,
+        pcs: 2250,
+        jam: '08:30',
+        dock: 'Dock 01',
+        status: 'Sedang Bongkar',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Prioritas promo weekend store retail.'
+      },
+      {
+        id: 'SCH-02',
+        supplier: 'PT Wings Surya',
+        brand: 'So Klin',
+        poNumber: 'PO/2026/11/0112',
+        asnNumber: 'IN-99214-JKT',
+        plat: 'B 9812 FE',
+        driver: 'Supriadi',
+        koli: 800,
+        pcs: 4000,
+        jam: '09:00',
+        dock: 'Dock 02',
+        status: 'Belum Datang',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Barang bulky non-food. Siapkan pallet tambahan.'
+      },
+      {
+        id: 'SCH-03',
+        supplier: 'PT Unilever Indonesia',
+        brand: 'Pepsodent',
+        poNumber: 'PO/2026/11/0145',
+        asnNumber: 'IN-99220-JKT',
+        plat: 'B 9110 TXY',
+        driver: 'Hendra W.',
+        koli: 620,
+        pcs: 6200,
+        jam: '10:15',
+        dock: 'Dock 03',
+        status: 'Sedang Bongkar',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Kontainer 40ft, butuh forklift kapasitas 3 ton.'
+      },
+      {
+        id: 'SCH-04',
+        supplier: 'PT Indofood CBP Sukses',
+        brand: 'Indomie',
+        poNumber: 'PO/2026/11/0178',
+        asnNumber: 'IN-99233-JKT',
+        plat: 'B 9300 UO',
+        driver: 'Ahmad Faisal',
+        koli: 1200,
+        pcs: 12000,
+        jam: '11:00',
+        dock: 'Dock 04',
+        status: 'Belum Datang',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Fast moving item, langsung dialokasikan ke staging area.'
+      },
+      {
+        id: 'SCH-05',
+        supplier: 'PT Kalbe Farma Tbk',
+        brand: 'Hydro Coco',
+        poNumber: 'PO/2026/11/0201',
+        asnNumber: 'IN-99245-JKT',
+        plat: 'B 9765 QW',
+        driver: 'Dedi K.',
+        koli: 350,
+        pcs: 3500,
+        jam: '08:00',
+        dock: 'Dock 01',
+        status: 'Done',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Selesai bongkar 08:45 WIB. Dokumen BA lengkap.'
+      },
+      {
+        id: 'SCH-06',
+        supplier: 'PT Danone Aqua',
+        brand: 'Aqua Galon & Botol',
+        poNumber: 'PO/2026/11/0215',
+        asnNumber: 'IN-99252-JKT',
+        plat: 'B 9044 PP',
+        driver: 'Rahmat Hidayat',
+        koli: 950,
+        pcs: 9500,
+        jam: '13:30',
+        dock: 'Dock 05',
+        status: 'Belum Datang',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Jadwal shift siang setelah istirahat.'
+      },
+      {
+        id: 'SCH-07',
+        supplier: 'PT Frisian Flag Indonesia',
+        brand: 'Susu Bendera',
+        poNumber: 'PO/2026/11/0228',
+        asnNumber: 'IN-99260-JKT',
+        plat: 'B 9481 KJ',
+        driver: 'Joko Susilo',
+        koli: 400,
+        pcs: 4000,
+        jam: '07:30',
+        dock: 'Dock 02',
+        status: 'Done',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Selesai bongkar 08:20 WIB.'
+      },
+      {
+        id: 'SCH-08',
+        supplier: 'PT Forisa Nusapersada',
+        brand: 'Pop Ice',
+        poNumber: 'PO/2026/11/0239',
+        asnNumber: 'IN-99271-JKT',
+        plat: 'B 9155 ZA',
+        driver: 'Irfan M.',
+        koli: 300,
+        pcs: 3000,
+        jam: '14:45',
+        dock: 'Dock 01',
+        status: 'Belum Datang',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Kedatangan armada ke-2 supplier hari ini.'
+      },
+      {
+        id: 'SCH-09',
+        supplier: 'PT Kao Indonesia',
+        brand: 'Biore Guard',
+        poNumber: 'PO/2026/11/0250',
+        asnNumber: 'IN-99288-JKT',
+        plat: 'B 9632 VV',
+        driver: 'Sunaryo',
+        koli: 500,
+        pcs: 5000,
+        jam: '09:40',
+        dock: 'Dock 06',
+        status: 'Done',
+        date: '2026-11-20',
+        isOutOfSchedule: false,
+        remarks: 'Bongkar selesai pukul 10:25 WIB.'
+      },
+      {
+        id: 'SCH-10',
+        supplier: 'PT Sinar Mas Multi',
+        brand: 'Pristine 8+',
+        poNumber: '-',
+        asnNumber: '-',
+        plat: 'B 9912 KAA',
+        driver: 'Teguh Prasetyo',
+        koli: 250,
+        pcs: 2500,
+        jam: '10:00',
+        dock: 'Dock 06',
+        status: 'Tidak Ada di Jadwal',
+        date: '2026-11-20',
+        isOutOfSchedule: true,
+        remarks: 'Armada tiba tanpa jadwal PO di sistem. Menunggu approval supervisor.'
+      }
+    ];
+
+    // Status Styling Dictionary
+    const STATUS_UI = {
+      'Belum Datang': {
+        badge: 'bg-sky-50 text-[#0077d8] border border-sky-300',
+        dot: 'bg-sky-500',
+        icon: 'fa-clock'
+      },
+      'Sedang Bongkar': {
+        badge: 'bg-amber-50 text-amber-700 border border-amber-300',
+        dot: 'bg-amber-500 animate-pulse',
+        icon: 'fa-truck-ramp-box'
+      },
+      'Done': {
+        badge: 'bg-emerald-50 text-emerald-800 border border-emerald-300',
+        dot: 'bg-emerald-500',
+        icon: 'fa-circle-check'
+      },
+      'Tidak Ada di Jadwal': {
+        badge: 'bg-rose-50 text-rose-800 border border-rose-300',
+        dot: 'bg-rose-500',
+        icon: 'fa-triangle-exclamation'
+      }
+    };
+
+    // 2. STATE MANAGEMENT PROTOTYPE
+    let currentMode = 'DAILY'; // 'DAILY', 'WEEKLY', 'MONTHLY'
+    let currentOption = 1;     // 1, 2, 3
+    let activeFilterStatus = 'ALL';
+    let searchQuery = '';
+
+    // Option Definitions & Metadata
+    const MODE_OPTIONS = {
+      DAILY: [
+        {
+          id: 1,
+          name: 'Opsi 1: Dock Slot Gantt',
+          title: 'Opsi D-1: Dock Slot & Time-Bucket Gantt (Dispatcher View)',
+          desc: 'Memetakan alur kedatangan ke slot jam (08:00 - 17:00) dan pintu bongkar Dock 1-6. Sangat efektif untuk menghindari tabrakan armada fisik di parkiran.',
+          purpose: 'OPERASIONAL DOCK'
+        },
+        {
+          id: 2,
+          name: 'Opsi 2: Pipeline Kanban',
+          title: 'Opsi D-2: Operational Pipeline Kanban (Alur Fisik Lapangan)',
+          desc: 'Menata armada ke dalam kolom tahapan: (1) Belum Tiba, (2) Sedang Verifikasi, (3) Sedang Bongkar, (4) Selesai Putaway. Sangat intuitif untuk checker.',
+          purpose: 'TAHAPAN PROSES'
+        },
+        {
+          id: 3,
+          name: 'Opsi 3: Split-Pane Master Detail',
+          title: 'Opsi D-3: Split-Pane Master Detail (Daftar Antrian + Live Inspector)',
+          desc: 'Tampilan 2 kolom: Daftar ringkas di sisi kiri dan panel rincian ASN/SKU interaktif di sisi kanan. Tidak perlu bolak-balik modal popup.',
+          purpose: 'CEPAT CEK PO & SKU'
+        }
+      ],
+      WEEKLY: [
+        {
+          id: 1,
+          name: 'Opsi 1: Capacity Heatmap',
+          title: 'Opsi W-1: 7-Day Capacity & Workload Heatmap Board',
+          desc: 'Kolom Senin s/d Minggu dilengkapi meteran kapasitas tonase/koli harian dan penanda resiko penumpukan barang.',
+          purpose: 'KAPASITAS MINGGUAN'
+        },
+        {
+          id: 2,
+          name: 'Opsi 2: Timeline Jalur Armada',
+          title: 'Opsi W-2: Horizontal Multi-Track Logistics Timeline',
+          desc: 'Sumbu horizontal waktu jam kerja sepanjang 7 hari. Menampilkan blok durasi bongkar armada kontainer vs engkel.',
+          purpose: 'SLOT DURASI BONGKAR'
+        },
+        {
+          id: 3,
+          name: 'Opsi 3: Shift-Bucket Matrix',
+          title: 'Opsi W-3: Compact Shift-Bucket Matrix (Shift 1 vs Shift 2)',
+          desc: 'Membagi jadwal 7 hari berdasarkan alokasi regu kerja (Shift Pagi 08:00-12:00 vs Shift Siang 13:00-17:00).',
+          purpose: 'ALOKASI HELPER'
+        }
+      ],
+      MONTHLY: [
+        {
+          id: 1,
+          name: 'Opsi 1: Quota Progress Calendar',
+          title: 'Opsi M-1: High-Density Month Calendar with Quota Alerts',
+          desc: 'Grid kalender bulanan dengan visual progress bar okupansi kuota gudang di tiap tanggal dan tanda hari libur resmi.',
+          purpose: 'MONITORING MAKRO'
+        },
+        {
+          id: 2,
+          name: 'Opsi 2: Hybrid Month + Quick Sheet',
+          title: 'Opsi M-2: Hybrid Month Matrix + Bottom Quick Sheet',
+          desc: 'Kalender bulanan di atas, klik tanggal langsung memunculkan kartu intisari armada di bagian bawah tanpa reload.',
+          purpose: 'NAVIGASI FLEKSIBEL'
+        },
+        {
+          id: 3,
+          name: 'Opsi 3: Workload Heatmap Wallboard',
+          title: 'Opsi M-3: Monthly Workload Heatmap & Pareto Wallboard',
+          desc: 'Tampilan analitik beban volume bulanan, rasio ketepatan waktu supplier, dan identifikasi tanggal overload.',
+          purpose: 'EVALUASI MANAJEMEN'
+        }
+      ]
+    };
+
+    // 3. INITIALIZATION & SWITCHERS
+    function initPrototype() {
+      renderOptionSwitcherBar();
+      updateBanner();
+      renderActiveView();
+      updateCounts();
+    }
+
+    function switchViewMode(mode) {
+      currentMode = mode;
+      currentOption = 1; // Default to option 1 on mode switch
+
+      // Update primary mode button styles
+      ['DAILY', 'WEEKLY', 'MONTHLY'].forEach(m => {
+        const btn = document.getElementById(`btnMode_${m}`);
+        if (m === mode) {
+          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-smooth flex items-center gap-2 bg-[#1d236e] text-white shadow-xs";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-smooth flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white";
+        }
+      });
+
+      renderOptionSwitcherBar();
+      updateBanner();
+      renderActiveView();
+    }
+
+    function switchOption(optId) {
+      currentOption = optId;
+      renderOptionSwitcherBar();
+      updateBanner();
+      renderActiveView();
+    }
+
+    function renderOptionSwitcherBar() {
+      const bar = document.getElementById('optionSwitcherBar');
+      const opts = MODE_OPTIONS[currentMode];
+      bar.innerHTML = opts.map(opt => {
+        const isActive = opt.id === currentOption;
+        return `
+          <button onclick="switchOption(${opt.id})"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-smooth whitespace-nowrap flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-[#0077d8] text-white shadow-xs font-extrabold'
+                : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700'
+            }">
+            <span>${opt.name}</span>
+            ${isActive ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateBanner() {
+      const opts = MODE_OPTIONS[currentMode];
+      const selected = opts.find(o => o.id === currentOption) || opts[0];
+      document.getElementById('bannerOptionTitle').textContent = selected.title;
+      document.getElementById('bannerOptionDesc').textContent = selected.desc;
+      document.getElementById('bannerBadgePurpose').textContent = selected.purpose;
+    }
+
+    function handleSearchFilter(val) {
+      searchQuery = String(val || '').trim().toLowerCase();
+      renderActiveView();
+    }
+
+    function toggleStatusFilter(status) {
+      activeFilterStatus = status;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        btn.classList.remove('bg-[#1d236e]', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`pillFilter_${status === 'ALL' ? 'ALL' : status.replace(/\s+/g, '')}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#1d236e]', 'text-white');
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      renderActiveView();
+    }
+
+    function resetPrototypeFilters() {
+      searchQuery = '';
+      activeFilterStatus = 'ALL';
+      document.getElementById('liveSearchInput').value = '';
+      toggleStatusFilter('ALL');
+      currentOption = 1;
+      renderOptionSwitcherBar();
+      updateBanner();
+      renderActiveView();
+    }
+
+    function getFilteredRecords() {
+      return MOCK_RECORDS.filter(item => {
+        // Status Filter
+        if (activeFilterStatus === 'Tidak Ada di Jadwal' && !item.isOutOfSchedule) return false;
+        if (activeFilterStatus !== 'ALL' && activeFilterStatus !== 'Tidak Ada di Jadwal' && item.status !== activeFilterStatus) return false;
+
+        // Search Filter
+        if (searchQuery) {
+          const hay = `${item.supplier} ${item.brand} ${item.poNumber} ${item.plat} ${item.driver} ${item.dock}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateCounts() {
+      const all = MOCK_RECORDS;
+      document.getElementById('count_ALL').textContent = all.length;
+      document.getElementById('count_BelumDatang').textContent = all.filter(x => x.status === 'Belum Datang').length;
+      document.getElementById('count_SedangBongkar').textContent = all.filter(x => x.status === 'Sedang Bongkar').length;
+      document.getElementById('count_Done').textContent = all.filter(x => x.status === 'Done').length;
+      document.getElementById('count_TidakAda').textContent = all.filter(x => x.isOutOfSchedule).length;
+    }
+
+    // 4. RENDERING VIEWS ROUTER
+    function renderActiveView() {
+      const canvas = document.getElementById('prototypeCanvas');
+      const items = getFilteredRecords();
+
+      if (currentMode === 'DAILY') {
+        if (currentOption === 1) renderDailyOption1(canvas, items);
+        else if (currentOption === 2) renderDailyOption2(canvas, items);
+        else renderDailyOption3(canvas, items);
+      } else if (currentMode === 'WEEKLY') {
+        if (currentOption === 1) renderWeeklyOption1(canvas, items);
+        else if (currentOption === 2) renderWeeklyOption2(canvas, items);
+        else renderWeeklyOption3(canvas, items);
+      } else {
+        // MONTHLY
+        if (currentOption === 1) renderMonthlyOption1(canvas, items);
+        else if (currentOption === 2) renderMonthlyOption2(canvas, items);
+        else renderMonthlyOption3(canvas, items);
+      }
+    }
+
+    // =========================================================================
+    // A. DAILY RENDERS (3 OPTIONS)
+    // =========================================================================
+
+    // OPSI D-1: DOCK SLOT & TIME-SLOT GANTT
+    function renderDailyOption1(canvas, items) {
+      const docks = ['Dock 01 (Kering)', 'Dock 02 (Kering)', 'Dock 03 (Chilled)', 'Dock 04 (Bulk)', 'Dock 05 (Fast-Moving)', 'Dock 06 (Buffer)'];
+      const timeSlots = [
+        { label: '08:00 - 10:00', startH: 8 },
+        { label: '10:00 - 12:00', startH: 10 },
+        { label: '13:00 - 15:00', startH: 13 },
+        { label: '15:00 - 17:00', startH: 15 }
+      ];
+
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <!-- Subheader Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e] flex items-center gap-2">
+                <span>Pintu Dock Dispatcher Matrix</span>
+                <span class="text-xs font-bold text-slate-500 font-mono">(Jumat, 20 Nov 2026)</span>
+              </h2>
+              <p class="text-xs text-slate-500">Klik kartu untuk inspeksi rincian atau drag jadwal ke dock yang kosong.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 2 Dock Tersedia
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> 4 Sedang Digunakan
+              </span>
+            </div>
+          </div>
+
+          <!-- Gantt Matrix Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl custom-scrollbar">
+            <table class="w-full min-w-[760px] border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-700 text-left border-b border-slate-200">
+                  <th class="p-3 w-44 font-extrabold uppercase text-[10.5px]">Pintu Dock</th>
+                  ${timeSlots.map(ts => `<th class="p-3 font-extrabold uppercase text-[10.5px] border-l border-slate-200">${ts.label}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${docks.map((dName, dIdx) => {
+                  const dockKey = `Dock 0${dIdx + 1}`;
+                  return `
+                    <tr class="hover:bg-slate-50/50 transition">
+                      <td class="p-3 font-extrabold text-[#1d236e] bg-slate-50/70 border-r border-slate-200">
+                        <div class="flex items-center gap-2">
+                          <div class="w-6 h-6 rounded bg-[#1d236e] text-white flex items-center justify-center text-[10px] font-black">
+                            D${dIdx + 1}
+                          </div>
+                          <div>
+                            <div>${dName}</div>
+                            <span class="text-[9.5px] text-slate-400 font-normal">Kapasitas 1 Armada</span>
+                          </div>
+                        </div>
+                      </td>
+                      ${timeSlots.map(ts => {
+                        // find matching record
+                        const slotItem = items.find(it => {
+                          if (!it.dock.startsWith(dockKey)) return false;
+                          const hour = parseInt(it.jam.split(':')[0], 10);
+                          return hour >= ts.startH && hour < ts.startH + 2;
+                        });
+
+                        if (slotItem) {
+                          const ui = STATUS_UI[slotItem.status] || STATUS_UI['Belum Datang'];
+                          return `
+                            <td class="p-2 border-l border-slate-200 align-top">
+                              <div onclick="openInspectionModal('${slotItem.id}')"
+                                class="p-2.5 rounded-xl border-2 ${slotItem.isOutOfSchedule ? 'border-amber-400 bg-amber-50/80' : 'border-slate-200 hover:border-[#0077d8] bg-white'} shadow-2xs hover:shadow-md transition-smooth cursor-pointer space-y-1.5 group">
+                                <div class="flex items-center justify-between gap-1">
+                                  <span class="font-extrabold text-[#1d236e] group-hover:text-[#0077d8] transition truncate">${slotItem.brand}</span>
+                                  <span class="text-[9px] font-mono font-bold text-slate-500">${slotItem.jam}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 truncate">${slotItem.supplier}</div>
+                                <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 text-[10px]">
+                                  <span class="font-mono font-bold text-slate-700">${slotItem.koli} Koli</span>
+                                  <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${ui.badge}">${slotItem.status}</span>
+                                </div>
+                              </div>
+                            </td>
+                          `;
+                        } else {
+                          return `
+                            <td class="p-2 border-l border-slate-200 align-middle text-center bg-slate-50/30">
+                              <div class="h-16 rounded-lg border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 hover:border-slate-300 hover:bg-white transition cursor-pointer" onclick="alert('Slot Kosong: Siap dialokasikan armada baru')">
+                                <span class="text-[10px] font-bold">+ Kosong</span>
+                              </div>
+                            </td>
+                          `;
+                        }
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI D-2: OPERATIONAL KANBAN PIPELINE
+    function renderDailyOption2(canvas, items) {
+      const columns = [
+        { key: 'Belum Datang', label: '1. Menunggu Kedatangan', icon: 'fa-truck-arrow-right', color: 'border-sky-300 bg-sky-50/50 text-[#0077d8]' },
+        { key: 'Sedang Bongkar', label: '2. Proses Bongkar & QC', icon: 'fa-dolly', color: 'border-amber-300 bg-amber-50/50 text-amber-800' },
+        { key: 'Done', label: '3. Selesai Bongkar & Putaway', icon: 'fa-circle-check', color: 'border-emerald-300 bg-emerald-50/50 text-emerald-800' }
+      ];
+
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Operational Inbound Kanban Flow</h2>
+              <p class="text-xs text-slate-500">Alur fisik kedatangan barang dari gerbang masuk hingga barang selesai diposisikan di rak gudang.</p>
+            </div>
+            <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+              ${items.length} Total Armada Terdaftar
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${columns.map(col => {
+              const colItems = items.filter(it => it.status === col.key);
+              return `
+                <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-3 flex flex-col">
+                  <!-- Col Header -->
+                  <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg ${col.color} flex items-center justify-center text-xs">
+                        <i class="fa-solid ${col.icon}"></i>
+                      </span>
+                      <span class="font-extrabold text-xs text-slate-800">${col.label}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-black text-[#1d236e]">
+                      ${colItems.length}
+                    </span>
+                  </div>
+
+                  <!-- Col Cards List -->
+                  <div class="space-y-2.5 flex-1 custom-scrollbar overflow-y-auto max-h-[500px]">
+                    ${colItems.length === 0 ? `
+                      <div class="py-8 text-center text-slate-400 text-xs italic">
+                        Tidak ada armada pada tahapan ini
+                      </div>
+                    ` : colItems.map(item => `
+                      <div onclick="openInspectionModal('${item.id}')"
+                        class="bg-white rounded-xl border border-slate-200 hover:border-[#0077d8] p-3 shadow-2xs hover:shadow-md transition-smooth cursor-pointer space-y-2 group">
+                        
+                        <div class="flex items-start justify-between gap-1">
+                          <div>
+                            <span class="text-[9.5px] font-black uppercase tracking-wider text-slate-400 block">${item.dock} &bull; ${item.jam} WIB</span>
+                            <h4 class="font-extrabold text-xs text-[#1d236e] group-hover:text-[#0077d8] transition">${item.brand}</h4>
+                          </div>
+                          <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                            ${item.plat}
+                          </span>
+                        </div>
+
+                        <div class="text-[11px] text-slate-600 truncate">${item.supplier}</div>
+
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between text-[11px]">
+                          <div>
+                            <span class="text-[9.5px] text-slate-400 block">Muatan:</span>
+                            <span class="font-mono font-bold text-slate-800">${item.koli} Koli</span>
+                          </div>
+                          <div class="text-right">
+                            <span class="text-[9.5px] text-slate-400 block">Sopir:</span>
+                            <span class="font-semibold text-slate-700">${item.driver}</span>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10.5px]">
+                          <span class="font-mono text-slate-500 font-bold">${item.poNumber}</span>
+                          <span class="text-[#0077d8] font-bold group-hover:underline flex items-center gap-1">
+                            Periksa <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                          </span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI D-3: SPLIT-PANE MASTER DETAIL
+    function renderDailyOption3(canvas, items) {
+      const selected = items[0] || MOCK_RECORDS[0];
+
+      canvas.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left Column: Master Queue List (5 cols) -->
+          <div class="lg:col-span-5 space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50/70 flex flex-col h-[520px]">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span class="font-extrabold text-xs text-[#1d236e]">Daftar Kedatangan (${items.length} Armada)</span>
+              <span class="text-[10px] text-slate-500 font-mono">Urut Jam Tiba</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-2 custom-scrollbar pr-1">
+              ${items.map((item, idx) => {
+                const isFirst = idx === 0;
+                return `
+                  <div onclick="selectSplitItem('${item.id}')"
+                    class="p-3 rounded-xl border transition-smooth cursor-pointer ${
+                      isFirst 
+                        ? 'bg-white border-[#0077d8] ring-2 ring-[#0077d8]/15 shadow-xs' 
+                        : 'bg-white/90 border-slate-200 hover:border-slate-300 hover:bg-white'
+                    }">
+                    <div class="flex items-center justify-between gap-1 text-[10px]">
+                      <span class="font-mono font-bold text-[#0077d8]">${item.jam} WIB &bull; ${item.dock}</span>
+                      <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ${STATUS_UI[item.status]?.badge || ''}">
+                        ${item.status}
+                      </span>
+                    </div>
+                    <div class="font-extrabold text-xs text-[#1d236e] mt-1">${item.brand}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${item.supplier}</div>
+                    <div class="mt-2 flex items-center justify-between text-[10px] text-slate-600 font-mono">
+                      <span>${item.koli} Koli</span>
+                      <span>${item.plat}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Right Column: Live Inspector Pane (7 cols) -->
+          <div class="lg:col-span-7 border border-slate-200 rounded-xl p-4 bg-white shadow-2xs space-y-4 flex flex-col h-[520px] overflow-y-auto custom-scrollbar">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
+              <div>
+                <span class="text-[10px] font-black uppercase text-[#0077d8] tracking-wider">PANEL INSPEKSI AKTIF</span>
+                <h3 class="font-black text-base text-[#1d236e]">${selected.supplier}</h3>
+                <p class="text-xs text-slate-500">Brand: <strong>${selected.brand}</strong> &bull; Nomor Antrian #01</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-black ${STATUS_UI[selected.status]?.badge || ''}">
+                ${selected.status}
+              </span>
+            </div>
+
+            <!-- Fast Metrik Row -->
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] text-slate-400 font-bold uppercase block">Pintu Dock</span>
+                <span class="font-extrabold text-slate-800">${selected.dock}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] text-slate-400 font-bold uppercase block">Total Muatan</span>
+                <span class="font-extrabold text-[#1d236e]">${selected.koli} Koli (${selected.pcs} Pcs)</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] text-slate-400 font-bold uppercase block">Plat / Driver</span>
+                <span class="font-extrabold text-slate-800 font-mono">${selected.plat}</span>
+              </div>
+            </div>
+
+            <!-- Documents Check -->
+            <div class="space-y-1.5 text-xs">
+              <span class="font-extrabold text-slate-700 block">Dokumen Inbound Terhubung</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 font-mono font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-invoice text-indigo-600"></i> PO: ${selected.poNumber}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-violet-50 border border-violet-200 text-violet-900 font-mono font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-receipt text-violet-600"></i> ASN: ${selected.asnNumber}
+                </span>
+              </div>
+            </div>
+
+            <!-- Remarks Note -->
+            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 text-xs">
+              <span class="font-black text-[10px] uppercase tracking-wider block">Catatan Driver & Checker:</span>
+              <p class="mt-0.5">${selected.remarks}</p>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="mt-auto pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+              <button onclick="alert('Reschedule tanggal kedatangan')" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">
+                Reschedule
+              </button>
+              <button onclick="alert('Download Surat Jalan PDF')" class="px-3.5 py-1.5 rounded-lg bg-[#1d236e] hover:bg-[#151a54] text-white font-extrabold text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Cetak Surat Jalan
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSplitItem(id) {
+      const it = MOCK_RECORDS.find(x => x.id === id);
+      if (it) openInspectionModal(id);
+    }
+
+    // =========================================================================
+    // B. WEEKLY RENDERS (3 OPTIONS)
+    // =========================================================================
+
+    // OPSI W-1: 7-DAY CAPACITY HEATMAP
+    function renderWeeklyOption1(canvas, items) {
+      const days = [
+        { name: 'Senin', date: '17 Nov', koli: 3800, max: 4500, count: 6, isToday: false },
+        { name: 'Selasa', date: '18 Nov', koli: 4200, max: 4500, count: 7, isToday: false },
+        { name: 'Rabu', date: '19 Nov', koli: 2100, max: 4500, count: 4, isToday: false },
+        { name: 'Kamis', date: '20 Nov', koli: 3950, max: 4500, count: 8, isToday: true },
+        { name: 'Jumat', date: '21 Nov', koli: 1800, max: 4500, count: 3, isToday: false },
+        { name: 'Sabtu', date: '22 Nov', koli: 900, max: 4500, count: 2, isToday: false },
+        { name: 'Minggu', date: '23 Nov', koli: 0, max: 4500, count: 0, isRed: true }
+      ];
+
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">7-Day Capacity & Workload Heatmap</h2>
+              <p class="text-xs text-slate-500">Monitoring beban koli terhadap batas kapasitas gudang harian (Maks. 4.500 Koli/Hari).</p>
+            </div>
+            <div class="font-mono text-xs font-bold text-[#1d236e] bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg">
+              Total Minggu: 16.750 Koli &bull; 30 Armada
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+            ${days.map(d => {
+              const pct = Math.min(100, Math.round((d.koli / d.max) * 100));
+              const isOver = pct >= 90;
+              return `
+                <div class="border rounded-xl overflow-hidden flex flex-col ${
+                  d.isToday ? 'border-[#0077d8] bg-sky-50/20 ring-2 ring-[#0077d8]/15' : 'border-slate-200 bg-white'
+                }">
+                  <!-- Day Header & Capacity Meter -->
+                  <div class="p-2.5 border-b border-slate-200 ${d.isToday ? 'bg-[#1d236e] text-white' : (d.isRed ? 'bg-rose-50 text-rose-800' : 'bg-slate-50 text-slate-800')}">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-black">${d.name}</span>
+                      <span class="font-mono text-[10px] ${d.isToday ? 'text-sky-200' : 'text-slate-500'}">${d.date}</span>
+                    </div>
+
+                    ${!d.isRed ? `
+                      <div class="mt-2 space-y-1">
+                        <div class="flex justify-between text-[10px] font-mono">
+                          <span class="${d.isToday ? 'text-slate-200' : 'text-slate-500'}">${d.koli} Koli</span>
+                          <span class="font-bold ${isOver ? 'text-rose-500 font-black' : (d.isToday ? 'text-sky-300' : 'text-slate-700')}">${pct}%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-slate-200/60 rounded-full overflow-hidden">
+                          <div class="h-full rounded-full ${isOver ? 'bg-rose-500' : (d.isToday ? 'bg-sky-400' : 'bg-[#0077d8]')}" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                    ` : `
+                      <div class="mt-2 text-[10px] font-black uppercase tracking-wider text-rose-600">
+                        Libur Gudang
+                      </div>
+                    `}
+                  </div>
+
+                  <!-- Day Schedule Cards -->
+                  <div class="p-2 flex-1 space-y-2 min-h-[140px] max-h-[320px] overflow-y-auto custom-scrollbar">
+                    ${d.isRed ? `
+                      <div class="h-full flex items-center justify-center text-[11px] text-rose-400 font-semibold italic text-center p-4">
+                        Tidak ada aktivitas bongkar
+                      </div>
+                    ` : items.slice(0, d.count).map(item => `
+                      <div onclick="openInspectionModal('${item.id}')"
+                        class="p-2 rounded-lg border border-slate-200 hover:border-[#0077d8] bg-white text-xs cursor-pointer shadow-2xs hover:shadow transition space-y-1">
+                        <div class="font-extrabold text-[#1d236e] truncate">${item.brand}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${item.supplier}</div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[9.5px]">
+                          <span class="font-mono font-bold text-slate-700">${item.koli} Koli</span>
+                          <span class="px-1 py-0.2 rounded text-[8.5px] font-bold ${STATUS_UI[item.status]?.badge || ''}">${item.status}</span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI W-2: HORIZONTAL MULTI-TRACK LOGISTICS TIMELINE
+    function renderWeeklyOption2(canvas, items) {
+      const days = ['Senin, 17 Nov', 'Selasa, 18 Nov', 'Rabu, 19 Nov', 'Kamis, 20 Nov', 'Jumat, 21 Nov', 'Sabtu, 22 Nov'];
+
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Horizontal Logistics Multi-Track Timeline</h2>
+              <p class="text-xs text-slate-500">Visualisasi rentang durasi bongkar armada sepanjang 6 hari kerja operasional.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600">
+                <span class="w-3 h-3 rounded bg-blue-600"></span> Kontainer (3 Jam)
+              </span>
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600">
+                <span class="w-3 h-3 rounded bg-sky-500"></span> Engkel / Box (1.5 Jam)
+              </span>
+            </div>
+          </div>
+
+          <!-- Multi-Track Gantt Bars -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <!-- Hour Markers Header -->
+            <div class="grid grid-cols-12 bg-slate-100 border-b border-slate-200 font-mono text-[10.5px] font-bold text-slate-600 py-2 px-3">
+              <div class="col-span-3">HARI & TANGGAL</div>
+              <div class="col-span-2 text-center">08:00 WIB</div>
+              <div class="col-span-2 text-center">10:00 WIB</div>
+              <div class="col-span-2 text-center">12:00 WIB</div>
+              <div class="col-span-2 text-center">14:00 WIB</div>
+              <div class="col-span-1 text-center">16:00 WIB</div>
+            </div>
+
+            <!-- Track Rows per day -->
+            <div class="divide-y divide-slate-200 bg-white">
+              ${days.map((dayLabel, idx) => `
+                <div class="grid grid-cols-12 items-center p-2.5 hover:bg-slate-50/70 transition">
+                  <div class="col-span-3 font-extrabold text-slate-800 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full ${idx === 3 ? 'bg-[#0077d8]' : 'bg-slate-300'}"></span>
+                    <span>${dayLabel}</span>
+                  </div>
+                  <div class="col-span-9 relative h-10 bg-slate-100/60 rounded-lg border border-slate-200 flex items-center px-1">
+                    <!-- Sample Gantt Block 1 -->
+                    <div onclick="openInspectionModal('SCH-01')"
+                      class="absolute left-2 w-36 h-7 rounded-md bg-[#1d236e] text-white flex items-center px-2 justify-between cursor-pointer shadow-xs hover:scale-[1.02] transition"
+                      title="Mayora (Torabika) - 08:30 WIB">
+                      <span class="font-extrabold text-[10px] truncate">Mayora (Torabika)</span>
+                      <span class="text-[9px] font-mono text-sky-300">450 Koli</span>
+                    </div>
+
+                    <!-- Sample Gantt Block 2 -->
+                    <div onclick="openInspectionModal('SCH-03')"
+                      class="absolute left-44 w-48 h-7 rounded-md bg-[#0077d8] text-white flex items-center px-2 justify-between cursor-pointer shadow-xs hover:scale-[1.02] transition"
+                      title="Unilever - 10:15 WIB">
+                      <span class="font-extrabold text-[10px] truncate">Unilever (Pepsodent)</span>
+                      <span class="text-[9px] font-mono text-sky-200">620 Box</span>
+                    </div>
+
+                    <!-- Sample Gantt Block 3 -->
+                    <div onclick="openInspectionModal('SCH-06')"
+                      class="absolute left-96 w-32 h-7 rounded-md bg-slate-700 text-white flex items-center px-2 justify-between cursor-pointer shadow-xs hover:scale-[1.02] transition"
+                      title="Danone Aqua - 13:30 WIB">
+                      <span class="font-extrabold text-[10px] truncate">Danone Aqua</span>
+                      <span class="text-[9px] font-mono text-slate-300">950 Galon</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI W-3: SHIFT-BUCKET MATRIX
+    function renderWeeklyOption3(canvas, items) {
+      const days = ['Senin (17)', 'Selasa (18)', 'Rabu (19)', 'Kamis (20)', 'Jumat (21)', 'Sabtu (22)'];
+
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Shift-Bucket Operational Matrix</h2>
+              <p class="text-xs text-slate-500">Membagi volume harian ke dalam Regu Kerja Shift 1 (Pagi) dan Shift 2 (Siang).</p>
+            </div>
+            <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">
+              Kapasitas per Shift: ~2.500 Koli
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${days.map((dName, idx) => `
+              <div class="border border-slate-200 rounded-xl overflow-hidden bg-white text-xs">
+                <div class="bg-slate-50 p-2.5 border-b border-slate-200 flex items-center justify-between">
+                  <span class="font-black text-slate-800 text-xs">${dName}</span>
+                  <span class="text-[10px] font-mono font-bold text-slate-500">5 Armada Terjadwal &bull; 2.850 Koli</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 p-2.5 gap-2">
+                  <!-- Shift 1 (Pagi) -->
+                  <div class="space-y-1.5 p-1">
+                    <div class="flex items-center justify-between text-[11px] font-extrabold text-[#1d236e]">
+                      <span>SHIFT 1 (08:00 - 12:00 WIB)</span>
+                      <span class="text-[10px] text-slate-500 font-mono">3 Armada &bull; 1.650 Koli</span>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="font-bold text-slate-700">PT Mayora Indah (Torabika)</span>
+                        <span class="font-mono text-slate-500">450 Koli</span>
+                      </div>
+                      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="font-bold text-slate-700">PT Wings Surya (So Klin)</span>
+                        <span class="font-mono text-slate-500">800 Koli</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Shift 2 (Siang) -->
+                  <div class="space-y-1.5 p-1">
+                    <div class="flex items-center justify-between text-[11px] font-extrabold text-[#0077d8]">
+                      <span>SHIFT 2 (13:00 - 17:00 WIB)</span>
+                      <span class="text-[10px] text-slate-500 font-mono">2 Armada &bull; 1.200 Koli</span>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="font-bold text-slate-700">PT Danone Aqua (Aqua Galon)</span>
+                        <span class="font-mono text-slate-500">950 Galon</span>
+                      </div>
+                      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="font-bold text-slate-700">PT Forisa Nusapersada (Pop Ice)</span>
+                        <span class="font-mono text-slate-500">250 Box</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // C. MONTHLY RENDERS (3 OPTIONS)
+    // =========================================================================
+
+    // OPSI M-1: HIGH-DENSITY QUOTA CALENDAR
+    function renderMonthlyOption1(canvas, items) {
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Monthly Quota & Volume Calendar</h2>
+              <p class="text-xs text-slate-500">Bulan November 2026 &bull; Indikator progress bar okupansi kapasitas gudang harian.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> &lt; 70% Aman</span>
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 70-89% Padat</span>
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600"><span class="w-2 h-2 rounded-full bg-rose-500"></span> &gt; 90% Overload</span>
+            </div>
+          </div>
+
+          <!-- Month Calendar Grid (7 cols) -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <div class="grid grid-cols-7 bg-slate-100 text-center font-extrabold text-[11px] text-slate-700 py-2 border-b border-slate-200">
+              <div>SENIN</div><div>SELASA</div><div>RABU</div><div>KAMIS</div><div>JUMAT</div><div>SABTU</div><div class="text-rose-600">MINGGU</div>
+            </div>
+
+            <div class="grid grid-cols-7 divide-x divide-y divide-slate-200 bg-white">
+              ${Array.from({ length: 30 }).map((_, i) => {
+                const day = i + 1;
+                const isSunday = (day + 6) % 7 === 0;
+                const isToday = day === 20;
+                const mockLoad = isSunday ? 0 : (day % 4 === 0 ? 94 : (day % 3 === 0 ? 78 : 45));
+                const countArmada = isSunday ? 0 : Math.round(mockLoad / 12);
+
+                return `
+                  <div class="p-2 min-h-[90px] flex flex-col justify-between hover:bg-slate-50 transition cursor-pointer ${
+                    isToday ? 'bg-sky-50/40 ring-2 ring-[#0077d8] ring-inset' : ''
+                  }" onclick="alert('Buka detail tanggal ${day} November 2026')">
+                    <div class="flex items-center justify-between">
+                      <span class="font-extrabold ${isSunday ? 'text-rose-600' : 'text-slate-800'} text-xs">${day}</span>
+                      ${isToday ? '<span class="text-[8px] font-black uppercase px-1 rounded bg-[#0077d8] text-white">Hari Ini</span>' : ''}
+                      ${!isSunday && countArmada > 0 ? `<span class="text-[9.5px] font-mono font-bold text-slate-500">${countArmada} Armada</span>` : ''}
+                    </div>
+
+                    ${!isSunday ? `
+                      <div class="mt-2 space-y-1">
+                        <div class="flex justify-between text-[9px] font-mono text-slate-500">
+                          <span>Beban</span>
+                          <span class="font-bold ${mockLoad >= 90 ? 'text-rose-600' : 'text-slate-700'}">${mockLoad}%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                          <div class="h-full rounded-full ${
+                            mockLoad >= 90 ? 'bg-rose-500' : (mockLoad >= 70 ? 'bg-amber-500' : 'bg-emerald-500')
+                          }" style="width: ${mockLoad}%"></div>
+                        </div>
+                      </div>
+                    ` : `
+                      <span class="text-[9.5px] font-black text-rose-500 uppercase">Libur</span>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI M-2: HYBRID MONTH + QUICK SHEET
+    function renderMonthlyOption2(canvas, items) {
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Hybrid Month Matrix + Bottom Quick Sheet</h2>
+              <p class="text-xs text-slate-500">Klik tanggal pada kalender di atas untuk memunculkan intisari jadwal di panel bawah tanpa reload.</p>
+            </div>
+            <span class="text-xs font-bold text-[#0077d8] bg-sky-50 border border-sky-200 px-3 py-1 rounded-lg">
+              Tanggal Terpilih: 20 Nov 2026
+            </span>
+          </div>
+
+          <!-- Compact 7-col mini calendar strip -->
+          <div class="grid grid-cols-7 gap-1 bg-slate-100 p-2 rounded-xl border border-slate-200 text-center text-xs">
+            ${['Sen (17)', 'Sel (18)', 'Rab (19)', 'Kam (20)', 'Jum (21)', 'Sab (22)', 'Min (23)'].map((l, idx) => `
+              <button class="p-2 rounded-lg transition ${
+                idx === 3 
+                  ? 'bg-[#1d236e] text-white font-extrabold shadow-xs' 
+                  : 'bg-white hover:bg-slate-50 text-slate-700 font-bold'
+              }">
+                <div>${l}</div>
+                <div class="text-[10px] opacity-80 mt-0.5">${idx === 6 ? 'Libur' : (idx + 3) + ' Armada'}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Quick Bottom Sheet Preview for selected date -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span class="font-extrabold text-xs text-[#1d236e] flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-[#0077d8]"></i>
+                Jadwal Kedatangan Tanggal 20 November 2026 (10 Armada)
+              </span>
+              <button onclick="switchViewMode('DAILY')" class="text-xs font-extrabold text-[#0077d8] hover:underline flex items-center gap-1">
+                Buka Tampilan Harian Penuh <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${items.slice(0, 6).map(item => `
+                <div onclick="openInspectionModal('${item.id}')"
+                  class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0077d8] cursor-pointer shadow-2xs hover:shadow transition space-y-1 text-xs">
+                  <div class="flex justify-between items-center text-[10px]">
+                    <span class="font-mono font-bold text-slate-500">${item.jam} WIB &bull; ${item.dock}</span>
+                    <span class="px-1.5 py-0.2 rounded font-bold ${STATUS_UI[item.status]?.badge || ''}">${item.status}</span>
+                  </div>
+                  <div class="font-extrabold text-[#1d236e] truncate">${item.brand}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${item.supplier}</div>
+                  <div class="flex justify-between pt-1 border-t border-slate-100 text-[10px] font-mono text-slate-600">
+                    <span>${item.koli} Koli</span>
+                    <span>${item.plat}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // OPSI M-3: WORKLOAD HEATMAP WALLBOARD
+    function renderMonthlyOption3(canvas, items) {
+      canvas.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="font-black text-base text-[#1d236e]">Inbound Workload & Pareto Wallboard</h2>
+              <p class="text-xs text-slate-500">Tampilan analitik bulanan untuk monitoring performa kapasitas dan supplier.</p>
+            </div>
+            <span class="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+              SLA Terpenuhi: 94.2%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <!-- Heatmap Weeks (2 cols) -->
+            <div class="md:col-span-2 border border-slate-200 rounded-xl p-3 bg-white space-y-3">
+              <span class="font-extrabold text-slate-800 block">Intensitas Muatan per Minggu</span>
+              <div class="space-y-2">
+                ${['Minggu 1 (01 - 07 Nov)', 'Minggu 2 (08 - 14 Nov)', 'Minggu 3 (15 - 21 Nov)', 'Minggu 4 (22 - 28 Nov)'].map((wLabel, wIdx) => `
+                  <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-slate-800">${wLabel}</div>
+                      <span class="text-[10px] text-slate-500">~ 34 Armada &bull; 17.500 Koli</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 font-mono text-[11px] font-bold">
+                      <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800">Sen [OK]</span>
+                      <span class="px-2 py-1 rounded bg-amber-100 text-amber-800">Sel [Padat]</span>
+                      <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800">Rab [OK]</span>
+                      <span class="px-2 py-1 rounded bg-rose-100 text-rose-800">Kam [Peak]</span>
+                      <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800">Jum [OK]</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Top 5 Supplier Pareto (1 col) -->
+            <div class="border border-slate-200 rounded-xl p-3 bg-white space-y-3">
+              <span class="font-extrabold text-slate-800 block">Top 5 Supplier Volume Terbesar</span>
+              <div class="space-y-2">
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>1. PT Mayora Indah</span>
+                    <span>24%</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">12.400 Koli &bull; 28 Armada</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>2. PT Wings Surya</span>
+                    <span>20%</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">10.200 Koli &bull; 22 Armada</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>3. PT Unilever Indo</span>
+                    <span>16%</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">8.100 Koli &bull; 15 Armada</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>4. PT Indofood CBP</span>
+                    <span>14%</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">7.200 Koli &bull; 14 Armada</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>5. Lainnya (18 Supplier)</span>
+                    <span>26%</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">13.500 Koli &bull; 32 Armada</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. INSPECTION MODAL HANDLING
+    // =========================================================================
+    function openInspectionModal(recordId) {
+      const it = MOCK_RECORDS.find(x => x.id === recordId) || MOCK_RECORDS[0];
+      document.getElementById('modalSupplierTitle').textContent = it.supplier;
+      document.getElementById('modalBrandSubtitle').textContent = `Brand: ${it.brand} • Antrian #${it.id.replace('SCH-', '')}`;
+      document.getElementById('modalStatusBadge').textContent = `${it.status} (${it.dock})`;
+      document.getElementById('modalPoNumber').textContent = it.poNumber;
+      document.getElementById('modalAsnNumber').textContent = it.asnNumber;
+      document.getElementById('modalPlatNumber').textContent = it.plat;
+      document.getElementById('modalTotalQty').textContent = `${it.koli} Koli (${it.pcs} Pcs)`;
+      document.getElementById('modalDriverName').textContent = it.driver;
+      document.getElementById('modalDockName').textContent = it.dock;
+      document.getElementById('modalRemarks').textContent = it.remarks;
+
+      const modal = document.getElementById('inspectionModal');
+      modal.classList.remove('hidden');
+    }
+
+    function closeInspectionModal() {
+      document.getElementById('inspectionModal').classList.add('hidden');
+    }
+
+    // Close modal on Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeInspectionModal();
+    });
+
+    // Run on start
+    window.addEventListener('DOMContentLoaded', initPrototype);
+  </script>
+</body>
+</html>

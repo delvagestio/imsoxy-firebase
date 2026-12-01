@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="id" data-motion>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Preview Mobile UI — Oxygen Commerce IMS (design-taste-frontend)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M 6 26 A 44 44 0 0 0 94 26 L 70 26 A 20 20 0 0 1 30 26 Z' fill='%230077d8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@200..600,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f4f8fd;
+      --surface: #ffffff;
+      --surface-soft: #f0f7ff;
+      --ink: #0b1c30;
+      --ink-2: #434654;
+      --muted: #64748b;
+      --navy: #1d236e;
+      --navy-deep: #141952;
+      --accent: #0077d8;
+      --accent-soft: #e0f2fe;
+      --line: #d0e2f5;
+      --line-soft: #e2ecf7;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e9f0f8;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.02em; }
+    .font-mono-num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+      line-height: 1;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Quiet Motion Layer */
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-enter { animation: enterUp 260ms var(--ease-ui) both; }
+
+    .oxy-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      transition: transform 160ms var(--ease-ui), border-color 160ms var(--ease-ui), box-shadow 160ms var(--ease-ui);
+    }
+    .oxy-card-interactive {
+      cursor: pointer;
+    }
+    .oxy-card-interactive:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -10px rgba(0, 119, 216, 0.28);
+    }
+    .oxy-card-interactive:active {
+      transform: scale(0.985);
+    }
+
+    .oxy-tap-btn {
+      min-height: 44px;
+      transition: transform 120ms var(--ease-ui), background-color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .oxy-tap-btn:active { transform: scale(0.97); }
+
+    /* Diagonal subtle brand accent (matching existing Oxygen hero) */
+    .oxy-hero-stripes {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 119, 216, 0.035),
+        rgba(0, 119, 216, 0.035) 2px,
+        transparent 2px,
+        transparent 7px
+      );
+    }
+
+    /* Phone Shell on Desktop Preview */
+    .preview-shell {
+      display: grid;
+      grid-template-columns: 320px minmax(360px, 412px);
+      gap: 28px;
+      align-items: start;
+      justify-content: center;
+      padding: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 38px;
+      border: 8px solid #0b1c30;
+      box-shadow: 0 28px 60px -16px rgba(11, 28, 48, 0.34), 0 0 0 1px rgba(255,255,255,0.6);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+    }
+
+    input, select, button { min-width: 0; }
+    .grid > * { min-width: 0; }
+
+    body.embed-mode {
+      background: var(--bg);
+    }
+    body.embed-mode .preview-sidebar { display: none !important; }
+    body.embed-mode .preview-shell {
+      display: block;
+      padding: 0;
+      max-width: none;
+    }
+    body.embed-mode .phone-frame {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100vh !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    @media (max-width: 860px) {
+      .preview-shell {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 14px;
+      }
+      .phone-frame {
+        width: 100%;
+        max-width: 412px;
+        height: 800px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .preview-shell { padding: 0; }
+      .preview-sidebar { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+      .phone-frame {
+        max-width: 100%;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell">
+    <!-- ================= PANEL KONTROL PREVIEW (UNTUK REVIEW & SIMULASI ROLE) ================= -->
+    <aside class="preview-sidebar bg-white border border-[#d0e2f5] rounded-2xl p-4 space-y-4 shadow-sm lg:sticky lg:top-6">
+      <div class="pb-3 border-b border-[#e2ecf7]">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#1d236e] text-[11px] font-bold mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0077d8]"></span>
+          PREVIEW MOBILE ONLY
+        </div>
+        <h1 class="font-display text-[17px] font-extrabold text-[#1d236e] leading-snug">Oxygen IMS — Mobile UI Redesign</h1>
+        <p class="text-[12px] text-[#434654] mt-1 leading-relaxed">
+          Simulasi tampilan mobile (<span class="font-mono-num font-semibold">390×844</span>). Tampilan desktop (<span class="font-mono-num">&ge;1024px</span>) tidak tersentuh sama sekali.
+        </p>
+      </div>
+
+      <!-- Pilih Layar -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">1. Navigasi Layar Mobile</div>
+        <div class="grid grid-cols-2 gap-1.5" id="screenSwitcherBtns">
+          <button type="button" onclick="setScreen('home')" data-screen-btn="home" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">home</span> Beranda
+          </button>
+          <button type="button" onclick="setScreen('monitor')" data-screen-btn="monitor" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">analytics</span> Monitoring
+          </button>
+          <button type="button" onclick="setScreen('input')" data-screen-btn="input" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">edit_note</span> Input Antrian
+          </button>
+          <button type="button" onclick="setScreen('pending')" data-screen-btn="pending" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">local_shipping</span> Antrian Aktif
+          </button>
+          <button type="button" onclick="setScreen('unloading')" data-screen-btn="unloading" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">inventory</span> Proses Bongkar
+          </button>
+          <button type="button" onclick="setScreen('schedule')" data-screen-btn="schedule" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">calendar_today</span> Schedule
+          </button>
+          <button type="button" onclick="setScreen('account')" data-screen-btn="account" class="oxy-tap-btn px-2.5 py-2 rounded-xl border text-[12px] font-bold text-left flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">person</span> Profile
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(true)" class="col-span-2 oxy-tap-btn px-2.5 py-2 rounded-xl border border-[#d0e2f5] bg-[#f8fbff] text-[#1d236e] text-[12px] font-bold text-left flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">menu</span> Buka Drawer Menu Mobile
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulasi Role Management -->
+      <div class="space-y-2 pt-2 border-t border-[#e2ecf7]">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">2. Simulasi Role Management</div>
+        <select id="rolePresetSelect" onchange="applyRolePreset(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#d0e2f5] bg-white text-[12px] font-bold text-[#1d236e]">
+          <option value="superuser">Superuser (Semua Menu Aktif)</option>
+          <option value="security">Security (Input + Antrian Aktif + Monitoring)</option>
+          <option value="qc">QC Inbound (Antrian + Bongkar + Monitoring + Schedule)</option>
+          <option value="seller">Seller / BD (Monitoring + Schedule Saja)</option>
+          <option value="minimal">Hanya Input Antrian (Tanpa Monitor & Schedule)</option>
+        </select>
+
+        <div class="space-y-1.5 pt-1 text-[12px]">
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#e2ecf7] cursor-pointer">
+            <span class="font-semibold text-[#0b1c30]">Input Antrian Inbound</span>
+            <input type="checkbox" id="perm_input" checked onchange="syncPermsFromCheckboxes()" class="w-4 h-4 accent-[#1d236e]">
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#e2ecf7] cursor-pointer">
+            <span class="font-semibold text-[#0b1c30]">Antrian Aktif Inbound</span>
+            <input type="checkbox" id="perm_pending" checked onchange="syncPermsFromCheckboxes()" class="w-4 h-4 accent-[#1d236e]">
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#e2ecf7] cursor-pointer">
+            <span class="font-semibold text-[#0b1c30]">Proses Bongkar</span>
+            <input type="checkbox" id="perm_unloading" checked onchange="syncPermsFromCheckboxes()" class="w-4 h-4 accent-[#1d236e]">
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#e2ecf7] cursor-pointer">
+            <span class="font-semibold text-[#0b1c30]">Monitoring Inbound (Tab Monitoring)</span>
+            <input type="checkbox" id="perm_monitor" checked onchange="syncPermsFromCheckboxes()" class="w-4 h-4 accent-[#1d236e]">
+          </label>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#e2ecf7] cursor-pointer">
+            <span class="font-semibold text-[#0b1c30]">Schedule Inbound (Tab Schedule)</span>
+            <input type="checkbox" id="perm_schedule" checked onchange="syncPermsFromCheckboxes()" class="w-4 h-4 accent-[#1d236e]">
+          </label>
+        </div>
+        <p class="text-[11px] text-[#64748b] leading-relaxed">
+          Coba nonaktifkan salah satu izin di atas: card Beranda, item Drawer, dan tombol Bottom Bar langsung otomatis hilang sesuai Role Management.
+        </p>
+      </div>
+    </aside>
+
+    <!-- ================= FRAME SMARTPHONE 390 x 844 ================= -->
+    <div class="phone-frame" id="phoneFrame">
+      <!-- Top Brand Bar Mobile -->
+      <header class="relative bg-white border-b border-[#d0e2f5] shrink-0 z-30">
+        <div class="h-[3px] w-full bg-gradient-to-r from-[#1d236e] via-[#0077d8] to-[#3898ec]"></div>
+        <div class="h-14 px-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="toggleMobileDrawer()" aria-label="Buka menu navigasi"
+              class="w-10 h-10 -ml-1 rounded-xl flex items-center justify-center text-[#1d236e] hover:bg-[#f0f7ff] active:scale-95 transition cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-[22px]">menu</span>
+            </button>
+            <button type="button" onclick="setScreen('home')" class="flex items-center gap-2 text-left min-w-0 cursor-pointer">
+              <img src="/oxygen-commerce-logo.png" alt="Oxygen Commerce" class="h-6 w-auto object-contain shrink-0"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div style="display:none" class="w-7 h-7 rounded-lg bg-[#1d236e] text-white items-center justify-center font-display font-extrabold text-xs shrink-0">OX</div>
+              <div class="leading-none min-w-0">
+                <div class="font-display font-extrabold text-[14px] text-[#1d236e] tracking-tight">IMS</div>
+                <div class="text-[9.5px] font-semibold text-[#0077d8] truncate">Inbound Management</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" aria-label="Notifikasi" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-[#1d236e] hover:bg-[#f0f7ff] cursor-pointer">
+              <span class="material-symbols-outlined text-[20px]">notifications</span>
+              <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#be123c] ring-2 ring-white"></span>
+            </button>
+            <button type="button" onclick="setScreen('account')" aria-label="Profil Akun"
+              class="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#1d236e] to-[#0077d8] text-white font-display font-bold text-[12px] flex items-center justify-center ring-2 ring-[#bae6fd] cursor-pointer">
+              <span id="headerAvatarText">DG</span>
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport Area -->
+      <main id="phoneViewport" class="flex-1 overflow-y-auto overflow-x-hidden px-3.5 pt-3 pb-24 space-y-3.5 no-scrollbar">
+
+        <!-- ========== 1. BERANDA MOBILE ========== -->
+        <section id="scr_home" class="space-y-3.5 anim-enter">
+          <!-- Hero Welcome Card (Clean, Equal Padding, High-Contrast) -->
+          <div class="oxy-card oxy-hero-stripes p-3.5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#1d236e] via-[#0077d8] to-[#3898ec]"></div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e0f2fe] border border-[#0077d8]/20 text-[#1d236e] text-[11px] font-bold">
+                <span class="material-symbols-outlined text-[13px] text-[#0077d8]">location_on</span>
+                Warehouse Bekasi
+              </span>
+              <span id="homeRolePill" class="px-2 py-0.5 rounded-full bg-white border border-[#d0e2f5] text-[10.5px] font-bold text-[#0077d8]">Superuser</span>
+            </div>
+            <h2 class="font-display text-[20px] leading-[26px] font-extrabold text-[#1d236e]">
+              Selamat Datang, <span class="text-[#0077d8]" id="homeUserFirstName">Delva</span>
+            </h2>
+            <p class="text-[12.5px] leading-[18px] text-[#434654] mt-0.5">
+              Kontrol operasional inbound gudang secara real-time.
+            </p>
+
+            <!-- Hero Quick Metrics (2 pills, hidden automatically if role doesn't have Schedule or Monitoring) -->
+            <div id="homeHeroQuickGrid" class="mt-3 pt-2.5 border-t border-[#d0e2f5]/70 grid grid-cols-2 gap-2">
+              <button id="heroScheduleTile" type="button" onclick="setScreen('schedule')" class="oxy-card-interactive bg-[#f0f7ff] border border-[#bae6fd] rounded-xl p-2.5 flex items-center gap-2 text-left">
+                <div class="w-8 h-8 rounded-lg bg-[#1d236e] text-white flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-semibold text-[#434654] truncate">Jadwal Inbound</div>
+                  <div class="font-display text-[13px] font-extrabold text-[#1d236e] truncate font-mono-num">2 Armada</div>
+                </div>
+              </button>
+              <button id="heroMonitorTile" type="button" onclick="setScreen('monitor')" class="oxy-card-interactive bg-[#f0f7ff] border border-[#bae6fd] rounded-xl p-2.5 flex items-center gap-2 text-left">
+                <div class="w-8 h-8 rounded-lg bg-[#ecfdf5] border border-emerald-200 text-[#047857] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[17px]">verified</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-semibold text-[#434654] truncate">SLA Kedatangan</div>
+                  <div class="font-display text-[13px] font-extrabold text-[#047857] truncate font-mono-num">100% Ontime</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Armada Hari Ini (Compact 3-Col Bento) -->
+          <div class="bg-[#f0f7ff] border border-[#bae6fd] rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[17px] text-[#0077d8]">local_shipping</span>
+                <span class="font-display text-[12.5px] font-extrabold text-[#1d236e]">Ringkasan Armada Hari Ini</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#bae6fd] text-[10px] font-bold text-[#0077d8]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white border border-[#d0e2f5] rounded-xl p-2 relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-[2.5px] bg-[#1d236e]"></div>
+                <div class="text-[10.5px] font-bold text-[#434654]">Total</div>
+                <div class="font-display font-mono-num text-[20px] font-extrabold text-[#1d236e] leading-tight mt-0.5">06</div>
+                <div class="text-[9.5px] text-[#64748b] font-medium leading-tight mt-0.5">2 Jadwal &bull; 4 Non</div>
+              </div>
+              <div class="bg-white border border-[#d0e2f5] rounded-xl p-2 relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-[2.5px] bg-[#0077d8]"></div>
+                <div class="text-[10.5px] font-bold text-[#0077d8]">Aktif</div>
+                <div class="font-display font-mono-num text-[20px] font-extrabold text-[#0077d8] leading-tight mt-0.5">02</div>
+                <div class="text-[9.5px] text-[#0077d8] font-medium leading-tight mt-0.5">Sedang Bongkar</div>
+              </div>
+              <div class="bg-white border border-[#d0e2f5] rounded-xl p-2 relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-[2.5px] bg-emerald-500"></div>
+                <div class="text-[10.5px] font-bold text-[#047857]">Selesai</div>
+                <div class="font-display font-mono-num text-[20px] font-extrabold text-[#047857] leading-tight mt-0.5">04</div>
+                <div class="text-[9.5px] text-[#047857] font-medium leading-tight mt-0.5">Keluar Gudang</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modul Operasional (HANYA 4 MENU INTI + FILTER ROLE MANAGEMENT) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <h3 class="font-display text-[15px] font-extrabold text-[#1d236e]">Modul Operasional</h3>
+              <span id="mobileActiveModuleBadge" class="text-[11px] font-bold text-[#0077d8] bg-[#e0f2fe] px-2 py-0.5 rounded-full">4 Aktif</span>
+            </div>
+            <div id="mobileHomeModuleGrid" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered dynamically by role permissions -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 2. MONITORING INBOUND (SUPER COMPACT MOBILE) ========== -->
+        <section id="scr_monitor" class="hidden space-y-2.5 anim-enter">
+          <!-- Compact Sticky Filter Strip (1 Bar) -->
+          <div class="sticky top-0 z-20 bg-[#f4f8fd]/95 backdrop-blur-sm pb-1">
+            <div class="flex items-center gap-1.5">
+              <div class="relative flex-1 min-w-0">
+                <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[#0077d8] text-[17px]">search</span>
+                <input id="monCompactSearch" type="text" oninput="renderMonitorQueueCards()"
+                  placeholder="Cari plat, supplier, antrian..."
+                  class="w-full h-10 pl-8 pr-2.5 rounded-xl border border-[#d0e2f5] bg-white text-[12.5px] text-[#0b1c30] focus:outline-none focus:border-[#0077d8]">
+              </div>
+              <button type="button" onclick="toggleMonitorFilterSheet()"
+                class="h-10 px-3 rounded-xl border border-[#d0e2f5] bg-white text-[#1d236e] text-[12px] font-bold flex items-center gap-1 shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-[#0077d8]">tune</span>
+                <span>Filter</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Compact Filter Drawer -->
+            <div id="monFilterSheet" class="hidden mt-1.5 bg-white border border-[#d0e2f5] rounded-xl p-2.5 grid grid-cols-2 gap-1.5 shadow-sm">
+              <select id="monFilterDate" class="h-9 px-2 rounded-lg border border-[#d0e2f5] text-[11.5px] font-semibold text-[#1d236e] bg-[#f8fbff]">
+                <option>Hari Ini + Aktif</option>
+                <option>Semua Tanggal</option>
+              </select>
+              <select id="monFilterGate" onchange="renderMonitorQueueCards()" class="h-9 px-2 rounded-lg border border-[#d0e2f5] text-[11.5px] font-semibold text-[#1d236e] bg-[#f8fbff]">
+                <option value="ALL">Semua Gate</option>
+                <option value="Masuk">Masuk (Aktif)</option>
+                <option value="Keluar">Keluar (Selesai)</option>
+                <option value="Tolak">Ditolak</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Compact 4-Column Micro KPI Strip (Tappable Filter) -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="quickFilterMonitor('ALL')" class="oxy-card p-2 text-left border-t-2 border-t-[#1d236e] cursor-pointer">
+              <div class="text-[10px] font-bold text-[#64748b] truncate">Total</div>
+              <div class="font-display font-mono-num text-[18px] font-extrabold text-[#1d236e] leading-tight">06</div>
+            </button>
+            <button type="button" onclick="quickFilterMonitor('Masuk')" class="oxy-card p-2 text-left border-t-2 border-t-[#0077d8] cursor-pointer">
+              <div class="text-[10px] font-bold text-[#0077d8] truncate">Aktif</div>
+              <div class="font-display font-mono-num text-[18px] font-extrabold text-[#0077d8] leading-tight">02</div>
+            </button>
+            <button type="button" onclick="quickFilterMonitor('Keluar')" class="oxy-card p-2 text-left border-t-2 border-t-emerald-500 cursor-pointer">
+              <div class="text-[10px] font-bold text-[#047857] truncate">Selesai</div>
+              <div class="font-display font-mono-num text-[18px] font-extrabold text-[#047857] leading-tight">04</div>
+            </button>
+            <button type="button" onclick="quickFilterMonitor('Tolak')" class="oxy-card p-2 text-left border-t-2 border-t-amber-500 cursor-pointer">
+              <div class="text-[10px] font-bold text-[#b45309] truncate">Tolak</div>
+              <div class="font-display font-mono-num text-[18px] font-extrabold text-[#b45309] leading-tight">00</div>
+            </button>
+          </div>
+
+          <!-- Compact 2x2 SLA Micro-Matrix -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="oxy-card px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#64748b] uppercase">SLA Antrian &le;2J</div>
+                <div class="text-[12px] font-extrabold text-[#047857] font-mono-num">5 Ontime <span class="text-[#be123c]">/ 1 Late</span></div>
+              </div>
+              <span class="w-2 h-6 rounded-full bg-emerald-500 shrink-0"></span>
+            </div>
+            <div class="oxy-card px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#64748b] uppercase">SLA Bongkar &le;4J</div>
+                <div class="text-[12px] font-extrabold text-[#047857] font-mono-num">4 Ontime <span class="text-[#b45309]">/ 0 Delay</span></div>
+              </div>
+              <span class="w-2 h-6 rounded-full bg-[#0077d8] shrink-0"></span>
+            </div>
+            <div class="oxy-card px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#64748b] uppercase">Turnaround &le;16J</div>
+                <div class="text-[12px] font-extrabold text-[#1d236e] font-mono-num">6 Ontime <span class="text-[#be123c]">/ 0 Over</span></div>
+              </div>
+              <span class="w-2 h-6 rounded-full bg-[#1d236e] shrink-0"></span>
+            </div>
+            <div class="oxy-card px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#64748b] uppercase">Feedback Seller</div>
+                <div class="text-[12px] font-extrabold text-[#b45309] font-mono-num">1 Wait <span class="text-[#047857]">/ 2 Done</span></div>
+              </div>
+              <span class="w-2 h-6 rounded-full bg-amber-500 shrink-0"></span>
+            </div>
+          </div>
+
+          <!-- Compact Segmented Sub-Tab (Antrian | Grafik | Live) -->
+          <div class="bg-white border border-[#d0e2f5] rounded-xl p-1 grid grid-cols-3 gap-1">
+            <button type="button" onclick="setMonitorSubTab('list')" data-mon-tab="list" class="py-1.5 rounded-lg text-[11.5px] font-extrabold bg-[#1d236e] text-white cursor-pointer">
+              Antrian (6)
+            </button>
+            <button type="button" onclick="setMonitorSubTab('charts')" data-mon-tab="charts" class="py-1.5 rounded-lg text-[11.5px] font-bold text-[#434654] cursor-pointer">
+              Ringkas Grafik
+            </button>
+            <button type="button" onclick="setMonitorSubTab('live')" data-mon-tab="live" class="py-1.5 rounded-lg text-[11.5px] font-bold text-[#434654] cursor-pointer flex items-center justify-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live (2)
+            </button>
+          </div>
+
+          <!-- Sub-Panel A: Compact Queue Cards (Menggantikan Tabel 8-Kolom yang Terpotong di HP) -->
+          <div id="monSub_list" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Sub-Panel B: Compact Charts & Average Durations -->
+          <div id="monSub_charts" class="hidden space-y-2.5">
+            <div class="oxy-card p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-[12.5px] font-extrabold text-[#1d236e]">Performa SLA &amp; Durasi Rata-Rata</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-[10.5px] font-extrabold">83% Ontime</span>
+              </div>
+              <!-- Visual Bar Summary (Compact SVG/CSS instead of oversized canvas) -->
+              <div class="w-full h-3 rounded-full bg-[#e2ecf7] overflow-hidden flex">
+                <div class="bg-emerald-500 h-full" style="width: 67%"></div>
+                <div class="bg-[#0077d8] h-full" style="width: 17%"></div>
+                <div class="bg-rose-500 h-full" style="width: 16%"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-semibold">
+                <div class="flex items-center gap-1 text-[#047857]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Selesai (4)</div>
+                <div class="flex items-center gap-1 text-[#0077d8]"><span class="w-2 h-2 rounded-full bg-[#0077d8]"></span>Aktif (1)</div>
+                <div class="flex items-center gap-1 text-[#be123c]"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Late SLA (1)</div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#e2ecf7]">
+                <div class="bg-[#fff1f2] border border-rose-200 rounded-lg px-2.5 py-1.5">
+                  <div class="text-[10px] font-bold text-[#be123c]">Rata-Rata Antrian</div>
+                  <div class="font-mono-num text-[13px] font-extrabold text-[#0b1c30]">00:42:18</div>
+                </div>
+                <div class="bg-[#fffbeb] border border-amber-200 rounded-lg px-2.5 py-1.5">
+                  <div class="text-[10px] font-bold text-[#b45309]">Rata-Rata Bongkar</div>
+                  <div class="font-mono-num text-[13px] font-extrabold text-[#0b1c30]">01:55:04</div>
+                </div>
+                <div class="bg-[#f0f7ff] border border-[#bae6fd] rounded-lg px-2.5 py-1.5">
+                  <div class="text-[10px] font-bold text-[#1d236e]">Rata-Rata Turnaround</div>
+                  <div class="font-mono-num text-[13px] font-extrabold text-[#0b1c30]">03:18:40</div>
+                </div>
+                <div class="bg-[#fff7ed] border border-orange-200 rounded-lg px-2.5 py-1.5">
+                  <div class="text-[10px] font-bold text-orange-700">Rata-Rata Feedback</div>
+                  <div class="font-mono-num text-[13px] font-extrabold text-[#0b1c30]">00:24:10</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Panel C: Live Active Stopwatch Cards -->
+          <div id="monSub_live" class="hidden space-y-2">
+            <div class="oxy-card p-3 border-l-4 border-l-[#0077d8] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-[#1d236e] text-white font-mono-num text-[11px] font-bold">#005</span>
+                  <span class="font-mono-num font-extrabold text-[13px] text-[#0b1c30]">B 9412 KXS</span>
+                </div>
+                <div class="text-[11.5px] font-bold text-[#0077d8] truncate mt-0.5">PT SINAR HARAPAN LOGISTIK</div>
+                <div class="text-[10.5px] text-[#64748b] mt-0.5">Antrian: <strong class="font-mono-num text-[#0b1c30]">00:34:12</strong> &bull; Bongkar: <strong class="font-mono-num text-[#0b1c30]">01:12:45</strong></div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#1d236e] font-mono-num font-extrabold text-[12px]">01:46:57</span>
+                <div class="text-[9.5px] font-bold text-[#047857] mt-1">ONTIME</div>
+              </div>
+            </div>
+            <div class="oxy-card p-3 border-l-4 border-l-rose-500 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-[#1d236e] text-white font-mono-num text-[11px] font-bold">#006</span>
+                  <span class="font-mono-num font-extrabold text-[13px] text-[#0b1c30]">D 8831 VQA</span>
+                </div>
+                <div class="text-[11.5px] font-bold text-[#0077d8] truncate mt-0.5">CV BERKAH MANDIRI</div>
+                <div class="text-[10.5px] text-[#64748b] mt-0.5">Antrian: <strong class="font-mono-num text-[#be123c]">02:18:05</strong> &bull; Menunggu Dock</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2 py-0.5 rounded-md bg-[#fff1f2] text-[#be123c] font-mono-num font-extrabold text-[12px]">02:18:05</span>
+                <div class="text-[9.5px] font-bold text-[#be123c] mt-1">LATE ANTRI</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 3. INPUT ANTRIAN INBOUND ========== -->
+        <section id="scr_input" class="hidden space-y-3 anim-enter">
+          <div class="oxy-card overflow-hidden">
+            <div class="h-1 bg-gradient-to-r from-[#1d236e] via-[#0077d8] to-[#3898ec]"></div>
+            <div class="p-3.5 bg-[#1d236e] text-white flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-[15px] font-extrabold">Input Antrian Inbound</h2>
+                <p class="text-[11px] text-sky-200">Gate-In, Gate-Out &amp; Verifikasi Armada</p>
+              </div>
+              <div class="bg-white/15 border border-white/25 rounded-xl px-3 py-1 text-right">
+                <div class="text-[9px] font-bold uppercase text-sky-200">Antrian</div>
+                <div class="font-mono-num text-[16px] font-extrabold">#007</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-[#1d236e] uppercase mb-1">Status Kedatangan</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" class="h-11 rounded-xl bg-[#e0f2fe] border-2 border-[#0077d8] text-[#1d236e] text-[12px] font-extrabold cursor-pointer">Gate-In</button>
+                  <button type="button" class="h-11 rounded-xl bg-white border border-[#d0e2f5] text-[#434654] text-[12px] font-bold cursor-pointer">Gate-Out</button>
+                  <button type="button" class="h-11 rounded-xl bg-white border border-[#d0e2f5] text-[#be123c] text-[12px] font-bold cursor-pointer">Tolak</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#434654] mb-1">Plat Nomor</label>
+                  <input type="text" value="B 9120 UXZ" class="w-full h-11 px-3 rounded-xl border border-[#d0e2f5] font-mono-num font-bold text-[13px] text-[#0b1c30] uppercase">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#434654] mb-1">Tipe Armada</label>
+                  <select class="w-full h-11 px-2.5 rounded-xl border border-[#d0e2f5] text-[12.5px] font-semibold text-[#0b1c30] bg-white">
+                    <option>CDE / Box</option>
+                    <option>CDD / Engkel</option>
+                    <option>Fuso / Wingbox</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#434654] mb-1">Nama Supplier (Jadwal Hari Ini)</label>
+                <input type="text" value="PT NUSANTARA SUPPLY" class="w-full h-11 px-3 rounded-xl border border-[#d0e2f5] text-[13px] font-semibold text-[#0b1c30]">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#434654] mb-1">Nama Driver</label>
+                  <input type="text" value="Hendra Wijaya" class="w-full h-11 px-3 rounded-xl border border-[#d0e2f5] text-[13px] text-[#0b1c30]">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#434654] mb-1">No. HP / WA</label>
+                  <input type="tel" value="0812-8890-1122" class="w-full h-11 px-3 rounded-xl border border-[#d0e2f5] font-mono-num text-[13px] text-[#0b1c30]">
+                </div>
+              </div>
+
+              <button type="button" class="oxy-tap-btn w-full rounded-xl bg-[#f0f7ff] border border-dashed border-[#0077d8] text-[#1d236e] text-[12.5px] font-bold flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-[#0077d8]">photo_camera</span>
+                Ambil Foto Armada &amp; Segel Gate-In
+              </button>
+
+              <button type="button" class="oxy-tap-btn w-full rounded-xl bg-gradient-to-r from-[#1d236e] to-[#0077d8] text-white font-display text-[13.5px] font-extrabold flex items-center justify-center gap-2 shadow-sm">
+                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                Simpan Kedatangan Gate-In
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 4. ANTRIAN AKTIF INBOUND ========== -->
+        <section id="scr_pending" class="hidden space-y-2.5 anim-enter">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <h2 class="font-display text-[16px] font-extrabold text-[#1d236e]">Antrian Aktif Inbound</h2>
+              <p class="text-[11.5px] text-[#64748b]">Armada aktif di area gudang saat ini</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#e0f2fe] text-[#1d236e] font-mono-num text-[11.5px] font-extrabold">2 Armada</span>
+          </div>
+
+          <div class="oxy-card p-3.5 border-l-4 border-l-[#0077d8] space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#e2ecf7]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-lg bg-[#1d236e] text-white font-mono-num text-[11.5px] font-extrabold">#005</span>
+                <span class="font-mono-num font-extrabold text-[14px] text-[#0b1c30]">B 9412 KXS</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#f0f7ff] border border-[#d0e2f5] text-[10px] font-bold text-[#1d236e]">CDD Box</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-[10.5px] font-extrabold">ONTIME</span>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-extrabold text-[#0077d8] uppercase">PT SINAR HARAPAN LOGISTIK</div>
+              <div class="text-[11.5px] text-[#434654] mt-0.5">Driver: <strong>Rudi Hartono</strong> &bull; Gate-In: <span class="font-mono-num">09:15</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 bg-[#f8fbff] p-2 rounded-xl border border-[#e2ecf7] text-[11px]">
+              <div><span class="text-[#64748b] block">Status Bongkar</span><strong class="text-[#0077d8]">Sedang Dibongkar</strong></div>
+              <div><span class="text-[#64748b] block">Durasi Live</span><strong class="font-mono-num text-[#1d236e]">01:46:57</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button type="button" class="oxy-tap-btn rounded-xl bg-white border border-[#d0e2f5] text-[#1d236e] text-[12px] font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">edit</span> Edit / Foto
+              </button>
+              <button type="button" class="oxy-tap-btn rounded-xl bg-[#1d236e] text-white text-[12px] font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">logout</span> Gate-Out
+              </button>
+            </div>
+          </div>
+
+          <div class="oxy-card p-3.5 border-l-4 border-l-rose-500 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#e2ecf7]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-lg bg-[#1d236e] text-white font-mono-num text-[11.5px] font-extrabold">#006</span>
+                <span class="font-mono-num font-extrabold text-[14px] text-[#0b1c30]">D 8831 VQA</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#f0f7ff] border border-[#d0e2f5] text-[10px] font-bold text-[#1d236e]">CDE</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#fff1f2] text-[#be123c] text-[10.5px] font-extrabold">LATE ANTRI</span>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-extrabold text-[#0077d8] uppercase">CV BERKAH MANDIRI</div>
+              <div class="text-[11.5px] text-[#434654] mt-0.5">Driver: <strong>Agus Setiawan</strong> &bull; Gate-In: <span class="font-mono-num">10:05</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 bg-[#f8fbff] p-2 rounded-xl border border-[#e2ecf7] text-[11px]">
+              <div><span class="text-[#64748b] block">Status Bongkar</span><strong class="text-[#b45309]">Menunggu Bongkar</strong></div>
+              <div><span class="text-[#64748b] block">Antrian Live</span><strong class="font-mono-num text-[#be123c]">02:18:05</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button type="button" class="oxy-tap-btn rounded-xl bg-white border border-[#d0e2f5] text-[#1d236e] text-[12px] font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">edit</span> Edit / Foto
+              </button>
+              <button type="button" class="oxy-tap-btn rounded-xl bg-[#1d236e] text-white text-[12px] font-bold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">logout</span> Gate-Out
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 5. PROSES BONGKAR ========== -->
+        <section id="scr_unloading" class="hidden space-y-2.5 anim-enter">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <h2 class="font-display text-[16px] font-extrabold text-[#1d236e]">Proses Bongkar</h2>
+              <p class="text-[11.5px] text-[#64748b]">Dokumentasi QC, Kuantitas &amp; SJ/PO/DO</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#e0f2fe] text-[#1d236e] font-mono-num text-[11.5px] font-extrabold">2 Aktif</span>
+          </div>
+
+          <!-- Compact Filter Row -->
+          <div class="flex items-center gap-1.5">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[#0077d8] text-[17px]">search</span>
+              <input type="text" placeholder="Cari plat, supplier, brand..." class="w-full h-10 pl-8 pr-2.5 rounded-xl border border-[#d0e2f5] bg-white text-[12.5px]">
+            </div>
+            <button type="button" class="h-10 px-3 rounded-xl bg-white border border-[#d0e2f5] text-[11.5px] font-bold text-[#1d236e] shrink-0 cursor-pointer">
+              4 Status
+            </button>
+          </div>
+
+          <!-- Card Bongkar 1 -->
+          <div class="oxy-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#e2ecf7]">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-[#1d236e] text-white font-mono-num text-[11px] font-extrabold">#005</span>
+                <span class="font-mono-num font-extrabold text-[14px] text-[#0b1c30]">B 9412 KXS</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#1d236e] text-[10.5px] font-extrabold">Sedang Dibongkar</span>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-extrabold text-[#0077d8] uppercase">PT SINAR HARAPAN LOGISTIK</div>
+              <div class="text-[11.5px] text-[#434654] mt-0.5">Brand: <strong>OXY CARE</strong> &bull; Gate-In: <span class="font-mono-num">09:15</span></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 bg-[#f8fbff] p-2 rounded-xl border border-[#e2ecf7] text-center">
+              <div><div class="text-[9.5px] font-bold text-[#64748b]">Total Pcs</div><div class="font-mono-num text-[12.5px] font-extrabold">1.240</div></div>
+              <div><span class="text-[9.5px] font-bold text-[#64748b] block">Total Koli</span><span class="font-mono-num text-[12.5px] font-extrabold">48</span></div>
+              <div><span class="text-[9.5px] font-bold text-[#64748b] block">Total Palet</span><span class="font-mono-num text-[12.5px] font-extrabold">6</span></div>
+            </div>
+            <!-- 5-Step Progress Compact -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10.5px] font-bold text-[#434654]">
+                <span>Progres Dokumentasi</span>
+                <span class="font-mono-num text-[#1d236e]">2/5 Tahap (40%)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#e2ecf7] overflow-hidden">
+                <div class="h-full bg-[#0077d8] rounded-full" style="width:40%"></div>
+              </div>
+              <div class="grid grid-cols-5 gap-1 pt-1 text-[9.5px] font-bold text-center">
+                <span class="py-1 rounded-md bg-[#ecfdf5] text-[#047857] border border-emerald-200">1.Start</span>
+                <span class="py-1 rounded-md bg-[#ecfdf5] text-[#047857] border border-emerald-200">2.Finish</span>
+                <span class="py-1 rounded-md bg-[#f8fafc] text-[#64748b] border border-[#e2ecf7]">3.Brg</span>
+                <span class="py-1 rounded-md bg-[#f8fafc] text-[#64748b] border border-[#e2ecf7]">4.SJ</span>
+                <span class="py-1 rounded-md bg-[#f8fafc] text-[#64748b] border border-[#e2ecf7]">5.PDF</span>
+              </div>
+            </div>
+            <button type="button" class="oxy-tap-btn w-full rounded-xl bg-gradient-to-r from-[#1d236e] to-[#0077d8] text-white text-[12.5px] font-extrabold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">photo_camera</span>
+              Lanjutkan Dokumentasi Bongkar
+            </button>
+          </div>
+        </section>
+
+        <!-- ========== 6. SCHEDULE INBOUND (MOBILE COMPACT) ========== -->
+        <section id="scr_schedule" class="hidden space-y-2.5 anim-enter">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <div>
+              <h2 class="font-display text-[16px] font-extrabold text-[#1d236e]">Schedule Inbound</h2>
+              <p class="text-[11.5px] text-[#64748b]">Kalender kedatangan &amp; reporting H+1</p>
+            </div>
+            <button type="button" class="h-10 px-3 rounded-xl bg-gradient-to-r from-[#1d236e] to-[#0077d8] text-white text-[11.5px] font-extrabold flex items-center gap-1 shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">add</span> Input
+            </button>
+          </div>
+
+          <!-- Sub-Tab: Kalender vs Tabel H+1 -->
+          <div class="bg-white border border-[#d0e2f5] rounded-xl p-1 grid grid-cols-2 gap-1">
+            <button type="button" onclick="setScheduleSubTab('cal')" data-sched-tab="cal" class="py-1.5 rounded-lg text-[11.5px] font-extrabold bg-[#1d236e] text-white cursor-pointer">
+              Kalender Jadwal
+            </button>
+            <button type="button" onclick="setScheduleSubTab('tbl')" data-sched-tab="tbl" class="py-1.5 rounded-lg text-[11.5px] font-bold text-[#434654] cursor-pointer">
+              Reporting H+1 (4)
+            </button>
+          </div>
+
+          <!-- Panel A: Kalender Ringkas -->
+          <div id="schedSub_cal" class="space-y-2.5">
+            <!-- Toolbar Mode & Cari -->
+            <div class="oxy-card p-2.5 space-y-2">
+              <div class="grid grid-cols-3 gap-1 bg-[#f0f7ff] p-1 rounded-xl">
+                <button type="button" onclick="setSchedCalMode('DAILY')" data-cal-mode="DAILY" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-[#1d236e] text-white cursor-pointer">Harian</button>
+                <button type="button" onclick="setSchedCalMode('WEEKLY')" data-cal-mode="WEEKLY" class="py-1.5 rounded-lg text-[11px] font-bold text-[#434654] cursor-pointer">Mingguan</button>
+                <button type="button" onclick="setSchedCalMode('MONTHLY')" data-cal-mode="MONTHLY" class="py-1.5 rounded-lg text-[11px] font-bold text-[#434654] cursor-pointer">Bulanan</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1 bg-[#f8fbff] border border-[#d0e2f5] rounded-xl px-1.5 h-9 shrink-0">
+                  <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#1d236e] cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
+                  <span class="text-[11px] font-extrabold text-[#1d236e] px-1">Hari Ini</span>
+                  <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#1d236e] cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+                </div>
+                <div class="relative flex-1 min-w-0">
+                  <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[#0077d8] text-[15px]">search</span>
+                  <input type="text" placeholder="Cari supplier / brand..." class="w-full h-9 pl-8 pr-2 rounded-xl border border-[#d0e2f5] text-[11.5px] bg-white">
+                </div>
+              </div>
+            </div>
+
+            <!-- Strip Tanggal Mingguan Ringkas -->
+            <div class="grid grid-cols-7 gap-1 text-center">
+              <div class="py-1.5 rounded-xl bg-white border border-[#d0e2f5] text-[10px] font-bold text-[#64748b]">Sen<div class="font-mono-num text-[12px] font-extrabold text-[#1d236e]">16</div></div>
+              <div class="py-1.5 rounded-xl bg-[#e0f2fe] border border-[#0077d8] text-[10px] font-extrabold text-[#1d236e]">Sel<div class="font-mono-num text-[12px] font-extrabold text-[#0077d8]">17</div></div>
+              <div class="py-1.5 rounded-xl bg-white border border-[#d0e2f5] text-[10px] font-bold text-[#64748b]">Rab<div class="font-mono-num text-[12px] font-extrabold text-[#0b1c30]">18</div></div>
+              <div class="py-1.5 rounded-xl bg-white border border-[#d0e2f5] text-[10px] font-bold text-[#64748b]">Kam<div class="font-mono-num text-[12px] font-extrabold text-[#0b1c30]">19</div></div>
+              <div class="py-1.5 rounded-xl bg-white border border-[#d0e2f5] text-[10px] font-bold text-[#64748b]">Jum<div class="font-mono-num text-[12px] font-extrabold text-[#0b1c30]">20</div></div>
+              <div class="py-1.5 rounded-xl bg-white border border-[#d0e2f5] text-[10px] font-bold text-[#64748b]">Sab<div class="font-mono-num text-[12px] font-extrabold text-[#0b1c30]">21</div></div>
+              <div class="py-1.5 rounded-xl bg-[#fff1f2] border border-rose-200 text-[10px] font-bold text-[#be123c]">Min<div class="font-mono-num text-[12px] font-extrabold">22</div></div>
+            </div>
+
+            <!-- Daftar Kartu Jadwal Hari Ini -->
+            <div class="oxy-card p-3 border-l-4 border-l-[#0077d8] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#1d236e] font-mono-num text-[10.5px] font-extrabold">13:00 WIB</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-[10px] font-extrabold">Sudah Datang (#005)</span>
+              </div>
+              <div>
+                <div class="text-[12.5px] font-extrabold text-[#1d236e] uppercase">PT SINAR HARAPAN LOGISTIK</div>
+                <div class="text-[11px] text-[#434654] mt-0.5">PO-2026-1116-01 &bull; Brand: <strong>OXY CARE</strong></div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#e2ecf7] text-[11px] text-[#64748b]">
+                <span>Qty: <strong class="font-mono-num text-[#0b1c30]">1.240 Pcs</strong> &bull; <strong>6 Palet</strong></span>
+                <span class="font-bold text-[#0077d8]">Dock 2</span>
+              </div>
+            </div>
+
+            <div class="oxy-card p-3 border-l-4 border-l-amber-500 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-[#fffbeb] text-[#b45309] font-mono-num text-[10.5px] font-extrabold">15:30 WIB</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#fffbeb] text-[#b45309] text-[10px] font-extrabold">Terjadwal</span>
+              </div>
+              <div>
+                <div class="text-[12.5px] font-extrabold text-[#1d236e] uppercase">PT NUSANTARA SUPPLY</div>
+                <div class="text-[11px] text-[#434654] mt-0.5">PO-2026-1116-04 &bull; Brand: <strong>DAILYFIT</strong></div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#e2ecf7] text-[11px] text-[#64748b]">
+                <span>Qty: <strong class="font-mono-num text-[#0b1c30]">3.600 Pcs</strong> &bull; <strong>18 Palet</strong></span>
+                <span class="font-bold text-[#0077d8]">ASN Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: Compact Tabel Reporting H+1 -->
+          <div id="schedSub_tbl" class="hidden space-y-2">
+            <div class="oxy-card p-3 bg-[#1d236e] text-white flex items-center justify-between">
+              <div>
+                <div class="text-[10.5px] text-sky-200 font-bold uppercase">Target Kedatangan Besok (H+1)</div>
+                <div class="font-display text-[14px] font-extrabold">Selasa, 17 Nov 2026</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-sky-200 font-bold">Total Qty</div>
+                <div class="font-mono-num text-[15px] font-extrabold">8.450 Pcs</div>
+              </div>
+            </div>
+            <div class="oxy-card p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-[12px] text-[#1d236e]">PT GLOBAL DISTRI</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#0077d8] text-[10px] font-bold">09:00 WIB</span>
+              </div>
+              <div class="text-[11px] text-[#434654]">PO-2026-1117-02 &bull; VITALIFE &bull; <strong class="font-mono-num">4.200 Pcs</strong> (12 Palet)</div>
+            </div>
+            <div class="oxy-card p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-[12px] text-[#1d236e]">CV BERKAH MANDIRI</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#0077d8] text-[10px] font-bold">11:00 WIB</span>
+              </div>
+              <div class="text-[11px] text-[#434654]">PO-2026-1117-05 &bull; FRESHCO &bull; <strong class="font-mono-num">4.250 Pcs</strong> (14 Palet)</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="scr_account" class="hidden space-y-2.5 anim-enter">
+          <div class="oxy-card p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1d236e] to-[#0077d8] text-white font-display font-extrabold text-[16px] flex items-center justify-center">DG</div>
+              <div>
+                <div class="font-display text-[15px] font-extrabold text-[#1d236e]">Delva Pratama</div>
+                <div id="profileRoleLabel" class="text-[12px] font-bold text-[#0077d8]">Superuser &bull; Warehouse Bekasi</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[#e2ecf7] space-y-2 text-[12px]">
+              <button type="button" class="oxy-tap-btn w-full px-3 rounded-xl bg-[#f8fbff] border border-[#d0e2f5] text-[#1d236e] font-bold flex items-center justify-between">
+                <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-[#0077d8]">sync</span> Sync Data Cloud Sekarang</span>
+                <span class="text-[10.5px] text-[#047857] font-extrabold">Aktif</span>
+              </button>
+              <button type="button" class="oxy-tap-btn w-full px-3 rounded-xl bg-[#fff1f2] border border-rose-200 text-[#be123c] font-bold flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">logout</span> Keluar Akun
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= PERSISTENT BOTTOM NAVIGATION BAR (SESUAI PERMINTAAN + ROLE PERMISSION) ================= -->
+      <nav id="mobileBottomNav" class="absolute bottom-0 left-0 right-0 z-30 h-16 px-1.5 bg-white/95 backdrop-blur-md border-t border-[#d0e2f5] shadow-[0_-4px_16px_rgba(29,35,110,0.06)] flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <!-- Rendered dynamically by renderBottomNav() -->
+      </nav>
+
+      <!-- ================= MOBILE DRAWER MENU (STRICTLY FILTERED) ================= -->
+      <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden absolute inset-0 bg-[#0b1c30]/40 backdrop-blur-[1px] z-40"></div>
+      <aside id="mobileDrawer" class="hidden absolute top-0 left-0 bottom-0 w-[272px] bg-white border-r border-[#d0e2f5] z-50 flex flex-col justify-between shadow-2xl">
+        <div class="flex flex-col flex-1 overflow-hidden">
+          <div class="h-14 px-4 border-b border-[#d0e2f5] flex items-center justify-between bg-[#f8fbff]">
+            <span class="font-display text-[13.5px] font-extrabold text-[#1d236e]">Menu Mobile IMS</span>
+            <button type="button" onclick="toggleMobileDrawer(false)" class="w-9 h-9 rounded-lg flex items-center justify-center text-[#434654] hover:bg-[#e0f2fe] cursor-pointer">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+          <div class="px-4 py-2 bg-gradient-to-r from-[#141952] via-[#1d236e] to-[#0077d8] text-white flex items-center justify-between text-[11px] font-semibold">
+            <span>Senin, 16 Nov 2026</span>
+            <span class="font-mono-num bg-black/25 px-2 py-0.5 rounded">14:37 WIB</span>
+          </div>
+          <nav id="mobileDrawerMenuList" class="flex-1 overflow-y-auto p-3 space-y-1">
+            <!-- Only allowed mobile menus rendered here -->
+          </nav>
+        </div>
+        <div class="p-3 border-t border-[#d0e2f5] bg-[#f8fbff] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#1d236e] text-white font-display font-bold text-[13px] flex items-center justify-center">DG</div>
+          <div class="min-w-0">
+            <div class="text-[12px] font-bold text-[#0b1c30] truncate">Delva Pratama</div>
+            <div id="drawerRoleName" class="text-[11px] font-semibold text-[#0077d8] truncate">Superuser</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MOCK_QUEUE = [
+      { no: '005', plate: 'B 9412 KXS', supplier: 'PT SINAR HARAPAN LOGISTIK', gate: 'Masuk', unl: 'Sedang Dibongkar', sla: 'ONTIME', slaClass: 'bg-[#ecfdf5] text-[#047857]', dur: '01:46:57', brand: 'OXY CARE' },
+      { no: '006', plate: 'D 8831 VQA', supplier: 'CV BERKAH MANDIRI', gate: 'Masuk', unl: 'Menunggu Bongkar', sla: 'LATE ANTRI', slaClass: 'bg-[#fff1f2] text-[#be123c]', dur: '02:18:05', brand: 'FRESHCO' },
+      { no: '004', plate: 'B 9021 ZTR', supplier: 'PT MAJU BERSAMA', gate: 'Keluar', unl: 'Selesai Lengkap', sla: 'ONTIME', slaClass: 'bg-[#ecfdf5] text-[#047857]', dur: '02:51:10', brand: 'DAILYFIT' },
+      { no: '003', plate: 'B 9774 PQA', supplier: 'PT GLOBAL DISTRI', gate: 'Keluar', unl: 'Selesai Lengkap', sla: 'ONTIME', slaClass: 'bg-[#ecfdf5] text-[#047857]', dur: '03:12:40', brand: 'VITALIFE' },
+      { no: '002', plate: 'F 8110 KLA', supplier: 'UD SENTOSA JAYA', gate: 'Keluar', unl: 'Finish Unloading QC', sla: 'ONTIME', slaClass: 'bg-[#ecfdf5] text-[#047857]', dur: '02:05:19', brand: 'HOMEPLUS' },
+      { no: '001', plate: 'B 9553 TYA', supplier: 'PT NUSANTARA SUPPLY', gate: 'Keluar', unl: 'Selesai Lengkap', sla: 'ONTIME', slaClass: 'bg-[#ecfdf5] text-[#047857]', dur: '01:58:02', brand: 'OXY CARE' }
+    ];
+
+    let activeScreen = 'home';
+    let perms = {
+      roleLabel: 'Superuser',
+      input: true,
+      pending: true,
+      unloading: true,
+      monitor: true,
+      schedule: true
+    };
+
+    const PRESETS = {
+      superuser: { roleLabel: 'Superuser', input: true, pending: true, unloading: true, monitor: true, schedule: true },
+      security: { roleLabel: 'Security', input: true, pending: true, unloading: false, monitor: true, schedule: false },
+      qc: { roleLabel: 'QC Inbound', input: false, pending: true, unloading: true, monitor: true, schedule: true },
+      seller: { roleLabel: 'Seller / BD', input: false, pending: false, unloading: false, monitor: true, schedule: true },
+      minimal: { roleLabel: 'Pos Gate Only', input: true, pending: false, unloading: false, monitor: false, schedule: false }
+    };
+
+    function applyRolePreset(key) {
+      const p = PRESETS[key] || PRESETS.superuser;
+      perms = { ...p };
+      document.getElementById('perm_input').checked = perms.input;
+      document.getElementById('perm_pending').checked = perms.pending;
+      document.getElementById('perm_unloading').checked = perms.unloading;
+      document.getElementById('perm_monitor').checked = perms.monitor;
+      document.getElementById('perm_schedule').checked = perms.schedule;
+      renderAll();
+    }
+
+    function syncPermsFromCheckboxes() {
+      perms = {
+        roleLabel: 'Custom Role',
+        input: document.getElementById('perm_input').checked,
+        pending: document.getElementById('perm_pending').checked,
+        unloading: document.getElementById('perm_unloading').checked,
+        monitor: document.getElementById('perm_monitor').checked,
+        schedule: document.getElementById('perm_schedule').checked
+      };
+      renderAll();
+    }
+
+    function isScreenAllowed(scr) {
+      if (scr === 'home' || scr === 'account') return true;
+      if (scr === 'monitor') return perms.monitor;
+      if (scr === 'input') return perms.input;
+      if (scr === 'pending') return perms.pending;
+      if (scr === 'unloading') return perms.unloading;
+      if (scr === 'schedule') return perms.schedule;
+      return false;
+    }
+
+    function setScreen(scr) {
+      if (!isScreenAllowed(scr)) scr = 'home';
+      activeScreen = scr;
+      ['home', 'monitor', 'input', 'pending', 'unloading', 'schedule', 'account'].forEach(s => {
+        const el = document.getElementById('scr_' + s);
+        if (el) el.classList.toggle('hidden', s !== scr);
+      });
+      document.querySelectorAll('[data-screen-btn]').forEach(btn => {
+        const isOn = btn.getAttribute('data-screen-btn') === scr;
+        btn.className = isOn
+          ? 'oxy-tap-btn px-2.5 py-2 rounded-xl border border-[#0077d8] bg-[#e0f2fe] text-[#1d236e] text-[12px] font-extrabold text-left flex items-center gap-1.5'
+          : 'oxy-tap-btn px-2.5 py-2 rounded-xl border border-[#d0e2f5] bg-white text-[#434654] text-[12px] font-bold text-left flex items-center gap-1.5';
+      });
+      toggleMobileDrawer(false);
+      document.getElementById('phoneViewport').scrollTo({ top: 0, behavior: 'instant' });
+      renderBottomNav();
+      renderDrawerMenu();
+    }
+
+    function toggleMobileDrawer(force) {
+      const drawer = document.getElementById('mobileDrawer');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      const open = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function renderHomeModules() {
+      const modules = [];
+      if (perms.monitor) {
+        modules.push({ id: 'monitor', icon: 'analytics', title: 'Monitoring Inbound', sub: 'SLA & Antrian Ringkas' });
+      }
+      if (perms.input) {
+        modules.push({ id: 'input', icon: 'edit_note', title: 'Input Antrian', sub: 'Gate-In, Out & Tolak' });
+      }
+      if (perms.pending) {
+        modules.push({ id: 'pending', icon: 'local_shipping', title: 'Antrian Aktif', sub: 'Armada di Gudang (2)' });
+      }
+      if (perms.unloading) {
+        modules.push({ id: 'unloading', icon: 'inventory', title: 'Proses Bongkar', sub: 'QC, Foto & SJ/PO/DO' });
+      }
+
+      document.getElementById('mobileActiveModuleBadge').textContent = modules.length + ' Aktif';
+      const grid = document.getElementById('mobileHomeModuleGrid');
+
+      if (modules.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 oxy-card p-4 text-center text-[12px] text-[#64748b]">Tidak ada modul operasional yang diaktifkan untuk role ini.</div>';
+      } else {
+        grid.innerHTML = modules.map(m => `
+          <button type="button" onclick="setScreen('${m.id}')" class="oxy-card oxy-card-interactive p-3 text-left flex flex-col justify-between min-h-[112px] relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#1d236e] to-[#0077d8]"></div>
+            <div class="flex items-center justify-between w-full pt-0.5">
+              <div class="w-9 h-9 rounded-xl bg-[#f0f7ff] border border-[#bae6fd] text-[#0077d8] flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">${m.icon}</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-[#0077d8]">chevron_right</span>
+            </div>
+            <div class="mt-2">
+              <div class="font-display text-[13.5px] font-extrabold text-[#0b1c30] leading-tight">${m.title}</div>
+              <div class="text-[11px] font-medium text-[#64748b] mt-0.5 leading-snug">${m.sub}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      // Hero Quick Tiles visibility synced with Role Management
+      const heroSched = document.getElementById('heroScheduleTile');
+      const heroMon = document.getElementById('heroMonitorTile');
+      const heroGrid = document.getElementById('homeHeroQuickGrid');
+      heroSched.classList.toggle('hidden', !perms.schedule);
+      heroMon.classList.toggle('hidden', !perms.monitor);
+      const visibleTiles = (perms.schedule ? 1 : 0) + (perms.monitor ? 1 : 0);
+      heroGrid.classList.toggle('hidden', visibleTiles === 0);
+      heroGrid.classList.toggle('grid-cols-1', visibleTiles === 1);
+      heroGrid.classList.toggle('grid-cols-2', visibleTiles === 2);
+
+      document.getElementById('homeRolePill').textContent = perms.roleLabel;
+      document.getElementById('drawerRoleName').textContent = perms.roleLabel;
+      document.getElementById('profileRoleLabel').textContent = perms.roleLabel + ' • Warehouse Bekasi';
+    }
+
+    function renderBottomNav() {
+      const items = [
+        { id: 'home', label: 'Beranda', icon: 'home', allowed: true },
+        { id: 'monitor', label: 'Monitoring', icon: 'analytics', allowed: perms.monitor },
+        { id: 'input', label: 'Input Antrian', icon: 'edit_note', allowed: perms.input },
+        { id: 'pending', label: 'Antrian Aktif', icon: 'local_shipping', allowed: perms.pending },
+        { id: 'unloading', label: 'Proses Bongkar', icon: 'inventory', allowed: perms.unloading },
+        { id: 'schedule', label: 'Schedule', icon: 'calendar_today', allowed: perms.schedule },
+        { id: 'account', label: 'Profile', icon: 'person', allowed: true }
+      ].filter(it => it.allowed);
+
+      const nav = document.getElementById('mobileBottomNav');
+      const isScrollable = items.length > 5;
+      nav.classList.toggle('justify-around', !isScrollable);
+      nav.classList.toggle('justify-start', isScrollable);
+
+      nav.innerHTML = items.map(it => {
+        const isActive = activeScreen === it.id;
+        return `
+          <button type="button" onclick="setScreen('${it.id}')" data-bnav-id="${it.id}"
+            class="${isScrollable ? 'shrink-0 min-w-[74px] px-2.5' : 'flex-1 max-w-[92px] px-2'} h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10.5px] leading-tight font-bold transition cursor-pointer whitespace-nowrap ${
+              isActive
+                ? 'bg-[#e0f2fe] text-[#1d236e] border border-[#0077d8]/25'
+                : 'text-[#434654] hover:text-[#0077d8]'
+            }">
+            <span class="material-symbols-outlined text-[19px] ${isActive ? 'filled text-[#0077d8]' : ''}">${it.icon}</span>
+            <span>${it.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeBtn = nav.querySelector(`[data-bnav-id="${activeScreen}"]`);
+      if (activeBtn && isScrollable) {
+        activeBtn.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function setScheduleSubTab(tab) {
+      document.getElementById('schedSub_cal').classList.toggle('hidden', tab !== 'cal');
+      document.getElementById('schedSub_tbl').classList.toggle('hidden', tab !== 'tbl');
+      document.querySelectorAll('[data-sched-tab]').forEach(btn => {
+        const on = btn.getAttribute('data-sched-tab') === tab;
+        btn.className = on
+          ? 'py-1.5 rounded-lg text-[11.5px] font-extrabold bg-[#1d236e] text-white cursor-pointer'
+          : 'py-1.5 rounded-lg text-[11.5px] font-bold text-[#434654] cursor-pointer';
+      });
+    }
+
+    function setSchedCalMode(mode) {
+      document.querySelectorAll('[data-cal-mode]').forEach(btn => {
+        const on = btn.getAttribute('data-cal-mode') === mode;
+        btn.className = on
+          ? 'py-1.5 rounded-lg text-[11px] font-extrabold bg-[#1d236e] text-white cursor-pointer'
+          : 'py-1.5 rounded-lg text-[11px] font-bold text-[#434654] cursor-pointer';
+      });
+    }
+
+    function renderDrawerMenu() {
+      const items = [
+        { id: 'home', label: 'Beranda', icon: 'home', allowed: true },
+        { id: 'monitor', label: 'Monitoring Inbound', icon: 'analytics', allowed: perms.monitor },
+        { id: 'input', label: 'Input Antrian Inbound', icon: 'edit_note', allowed: perms.input },
+        { id: 'pending', label: 'Antrian Aktif Inbound', icon: 'local_shipping', allowed: perms.pending, badge: '2' },
+        { id: 'unloading', label: 'Proses Bongkar', icon: 'inventory', allowed: perms.unloading, badge: '2' },
+        { id: 'schedule', label: 'Schedule Inbound', icon: 'calendar_today', allowed: perms.schedule },
+        { id: 'account', label: 'Profil Saya', icon: 'account_circle', allowed: true }
+      ].filter(it => it.allowed);
+
+      document.getElementById('mobileDrawerMenuList').innerHTML = `
+        <div class="px-2 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-[#64748b]">Menu Aktif Role</div>
+        ${items.map(it => {
+          const isActive = activeScreen === it.id;
+          return `
+            <button type="button" onclick="setScreen('${it.id}')"
+              class="w-full h-11 px-3 rounded-xl flex items-center gap-2.5 text-[12.5px] font-bold transition cursor-pointer ${
+                isActive ? 'bg-[#e0f2fe] text-[#1d236e]' : 'text-[#434654] hover:bg-[#f0f7ff]'
+              }">
+              <span class="material-symbols-outlined text-[19px] ${isActive ? 'filled text-[#0077d8]' : 'text-[#64748b]'}">${it.icon}</span>
+              <span class="flex-1 text-left truncate">${it.label}</span>
+              ${it.badge ? `<span class="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#1d236e] text-[10.5px] font-extrabold font-mono-num">${it.badge}</span>` : ''}
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function toggleMonitorFilterSheet() {
+      document.getElementById('monFilterSheet').classList.toggle('hidden');
+    }
+
+    function quickFilterMonitor(gate) {
+      document.getElementById('monFilterGate').value = gate;
+      setMonitorSubTab('list');
+      renderMonitorQueueCards();
+    }
+
+    function setMonitorSubTab(tab) {
+      ['list', 'charts', 'live'].forEach(k => {
+        document.getElementById('monSub_' + k).classList.toggle('hidden', k !== tab);
+      });
+      document.querySelectorAll('[data-mon-tab]').forEach(btn => {
+        const on = btn.getAttribute('data-mon-tab') === tab;
+        btn.className = on
+          ? 'py-1.5 rounded-lg text-[11.5px] font-extrabold bg-[#1d236e] text-white cursor-pointer flex items-center justify-center gap-1'
+          : 'py-1.5 rounded-lg text-[11.5px] font-bold text-[#434654] cursor-pointer flex items-center justify-center gap-1';
+      });
+    }
+
+    function renderMonitorQueueCards() {
+      const q = (document.getElementById('monCompactSearch').value || '').toLowerCase();
+      const gate = document.getElementById('monFilterGate').value;
+      const list = MOCK_QUEUE.filter(item => {
+        const matchGate = gate === 'ALL' || item.gate === gate;
+        const matchQ = !q || `${item.no} ${item.plate} ${item.supplier} ${item.brand}`.toLowerCase().includes(q);
+        return matchGate && matchQ;
+      });
+
+      const wrap = document.getElementById('monSub_list');
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="oxy-card p-4 text-center text-[12px] text-[#64748b]">Tidak ada data antrian yang cocok.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(r => `
+        <div class="oxy-card px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-[#1d236e] text-white font-mono-num text-[10.5px] font-bold">#${r.no}</span>
+              <span class="font-mono-num font-extrabold text-[13px] text-[#0b1c30]">${r.plate}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${r.gate === 'Masuk' ? 'bg-[#e0f2fe] text-[#0077d8]' : 'bg-[#ecfdf5] text-[#047857]'}">${r.gate}</span>
+            </div>
+            <div class="text-[11.5px] font-bold text-[#0077d8] truncate mt-0.5">${r.supplier}</div>
+            <div class="text-[10.5px] text-[#64748b] truncate">${r.unl} &bull; ${r.brand}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono-num text-[11.5px] font-extrabold text-[#1d236e]">${r.dur}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${r.slaClass}">${r.sla}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHomeModules();
+      if (!isScreenAllowed(activeScreen)) activeScreen = 'home';
+      setScreen(activeScreen);
+      renderMonitorQueueCards();
+    }
+
+    // Support URL params for screenshot verification (?embed=1&view=monitor&role=security)
+    (function initFromQuery() {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('embed') === '1') {
+        document.body.classList.add('embed-mode');
+      }
+      const role = sp.get('role');
+      if (role && PRESETS[role]) {
+        document.getElementById('rolePresetSelect').value = role;
+        applyRolePreset(role);
+      } else {
+        renderAll();
+      }
+      const v = sp.get('view');
+      if (v) setScreen(v);
+      if (sp.get('drawer') === '1') toggleMobileDrawer(true);
+    })();
+  </script>
+</body>
+</html>
